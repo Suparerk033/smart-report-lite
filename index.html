@@ -3268,34 +3268,30 @@
               <div class="topic-group red-bar">
                 <div class="topic-title">เลือกรูปแบบข้อความรายงานแพทย์</div>
                 <div class="tap-grid" data-select-target="medType">
-                  <button type="button" class="tap-btn active" data-ico="med" data-opt-val="เดินทางไปหมวดแพทย์">
-                    <strong>เดินทางไปหมวดแพทย์</strong>
+                  <button type="button" class="tap-btn active" data-ico="med" data-opt-val="เดินทางจากกองร้อย ไป มว.แพทย์">
+                    <strong>ไป มว.แพทย์ (จากกองร้อย)</strong>
                   </button>
-                  <button type="button" class="tap-btn" data-ico="med" data-opt-val="เดินทางไป มว.แพทย์">
-                    <strong>เดินทางไป มว.แพทย์</strong>
+                  <button type="button" class="tap-btn" data-ico="arrowBack" data-opt-val="เดินทางจาก มว.แพทย์ ถึง กองร้อย">
+                    <strong>กลับจาก มว.แพทย์ (ถึงกองร้อย)</strong>
+                  </button>
+                  <button type="button" class="tap-btn" data-ico="med" data-opt-val="เดินทางไปหมวดแพทย์">
+                    <strong>เดินทางไปหมวดแพทย์</strong>
                   </button>
                   <button type="button" class="tap-btn" data-ico="med" data-opt-val="ไปตรวจอาการที่ มว.แพทย์">
                     <strong>ไปตรวจอาการที่ มว.แพทย์</strong>
                   </button>
-                  <button type="button" class="tap-btn" data-ico="arrowBack" data-opt-val="กลับจาก มว.แพทย์">
-                    <strong>กลับจาก มว.แพทย์</strong>
-                  </button>
-                  <button type="button" class="tap-btn" data-ico="arrowBack" data-opt-val="เดินทางกลับจาก มว.แพทย์">
-                    <strong>เดินทางกลับจาก มว.แพทย์</strong>
-                  </button>
                   <button type="button" class="tap-btn" data-ico="check" data-opt-val="นักเรียนที่ได้รับยาจาก มว.แพทย์">
                     <strong>นร.ที่ได้รับยาจาก มว.แพทย์</strong>
                   </button>
-                  <button type="button" class="tap-btn" data-ico="arrowBack" data-opt-val="กลับมาจากกักตัวที่โรงพยาบาล" style="grid-column:1 / -1">
+                  <button type="button" class="tap-btn" data-ico="arrowBack" data-opt-val="กลับมาจากกักตัวที่โรงพยาบาล">
                     <strong>กลับมาจากกักตัวที่โรงพยาบาล</strong>
                   </button>
                 </div>
                 <select id="medType" hidden>
+                  <option>เดินทางจากกองร้อย ไป มว.แพทย์</option>
+                  <option>เดินทางจาก มว.แพทย์ ถึง กองร้อย</option>
                   <option>เดินทางไปหมวดแพทย์</option>
-                  <option>เดินทางไป มว.แพทย์</option>
                   <option>ไปตรวจอาการที่ มว.แพทย์</option>
-                  <option>กลับจาก มว.แพทย์</option>
-                  <option>เดินทางกลับจาก มว.แพทย์</option>
                   <option>นักเรียนที่ได้รับยาจาก มว.แพทย์</option>
                   <option>กลับมาจากกักตัวที่โรงพยาบาล</option>
                 </select>
@@ -3308,8 +3304,15 @@
                 </label>
               </div>
               <div class="topic-group" style="margin-top:10px">
-                <div class="topic-title">หมายเหตุ / อาการ (ถ้ามี)</div>
-                <textarea id="medNote" rows="2" maxlength="2000" placeholder="เช่น เจ็บขา ปวดตา หรือเว้นว่างเพื่อใช้สำนวนต้นฉบับ"></textarea>
+                <div class="topic-title">สาเหตุ / อาการ (แสดงบรรทัดที่ 2 — ไม่บังคับ)</div>
+                <div class="chip-bar" id="medReasonChips" style="margin-bottom:6px">
+                  <button type="button" class="chip" data-med-reason="ไปล้างแผล">ไปล้างแผล</button>
+                  <button type="button" class="chip" data-med-reason="ไปตรวจอาการ">ไปตรวจอาการ</button>
+                  <button type="button" class="chip" data-med-reason="ไปรับยา">ไปรับยา</button>
+                  <button type="button" class="chip" data-med-reason="ไปพบแพทย์ตามนัด">พบแพทย์ตามนัด</button>
+                  <button type="button" class="chip" data-med-reason="">ล้าง</button>
+                </div>
+                <textarea id="medNote" rows="2" maxlength="2000" placeholder="เช่น ไปล้างแผล, ไปตรวจอาการ, เจ็บขา ปวดตา หรือเว้นว่าง"></textarea>
                 <small style="color:var(--muted);display:block;margin-top:4px">* ตรวจสอบห้อง LINE ปลายทางก่อนส่งข้อมูลอาการหรือหมายเลข (ไม่เก็บลงฐานข้อมูล)</small>
               </div>
             </div>
@@ -4500,15 +4503,13 @@
       }
 
       if (currentCat === 'med') {
-        const type = $('medType').value || 'เดินทางไปหมวดแพทย์';
-        const includeInternal = $('medIncludeInternal') ? $('medIncludeInternal').checked : true;
-        if (includeInternal) {
-          if (numCount > 0) lines.push(`นักเรียน ${numCount} นาย`);
-          if (numStr) lines.push(`หมายเลข ${numStr}`);
-        }
-        lines.push(type);
+        const type = $('medType').value || 'เดินทางจากกองร้อย ไป มว.แพทย์';
         const note = $('medNote').value.trim();
+        const includeInternal = $('medIncludeInternal') ? $('medIncludeInternal').checked : true;
+        if (includeInternal && numCount > 0) lines.push(`นักเรียน ${numCount} นาย`);
         if (note) lines.push(note);
+        if (includeInternal && numStr) lines.push(`หมายเลข ${numStr}`);
+        lines.push(type);
         if (timeLine) lines.push(timeLine);
 
       } else if (currentCat === 'leave') {
@@ -5915,6 +5916,12 @@
     if ($('officeDailyRange')) $('officeDailyRange').addEventListener('input', render);
     if ($('leaveBagChecked')) $('leaveBagChecked').onchange = render;
     if ($('medIncludeInternal')) $('medIncludeInternal').onchange = render;
+    document.querySelectorAll('#medReasonChips [data-med-reason]').forEach(ch => {
+      ch.onclick = () => {
+        $('medNote').value = ch.dataset.medReason;
+        render();
+      };
+    });
     if ($('leaveIncludeInternal')) $('leaveIncludeInternal').onchange = render;
     if ($('leaveDue')) $('leaveDue').addEventListener('change', render);
     ['routineEatBuddhist', 'routineEatIslam'].forEach(id => {
