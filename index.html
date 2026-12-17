@@ -2848,10 +2848,10 @@
               <div class="num-slot"></div>
               <div style="margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">
                 <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-                  <input type="checkbox" id="dutyIncludeInternal" style="width:18px;height:18px;min-height:auto">
-                  <span>แนบจำนวนบุคคล หมายเลข และสถานที่ในข้อความ (เฉพาะรายงานภายในที่ได้รับอนุญาต)</span>
+                  <input type="checkbox" id="dutyIncludeInternal" checked style="width:18px;height:18px;min-height:auto">
+                  <span>แนบจำนวนบุคคล หมายเลข และสถานที่ในข้อความ (เอาติ๊กออกเพื่อซ่อน)</span>
                 </label>
-                <small style="color:var(--muted);display:block;margin-top:3px">* ค่าเริ่มต้นจะซ่อนหมายเลขในข้อความแชร์ทั่วไป ติ๊กด้านบนเมื่อต้องการใส่ในข้อความ (ไม่เก็บลงฐานข้อมูล)</small>
+                <small style="color:var(--muted);display:block;margin-top:3px">* ตรวจสอบห้อง LINE ปลายทางก่อนส่ง (ไม่เก็บลงฐานข้อมูล)</small>
               </div>
             </div>
 
@@ -2914,12 +2914,12 @@
                 <div id="formDirGroup" hidden></div>
               </div>
 
-              <details class="cfg-acc" style="margin-top:8px">
-                <summary style="font-size:13px;padding:10px 12px">รายละเอียดกำลังพล สถานที่ และการเดินทาง (เฉพาะรายงานภายในที่ได้รับอนุญาต)</summary>
+              <details class="cfg-acc" style="margin-top:8px" open>
+                <summary style="font-size:13px;padding:10px 12px">รายละเอียดกำลังพล สถานที่ และการเดินทาง</summary>
                 <div class="cfg-acc-body">
                   <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
-                    <input type="checkbox" id="formIncludeInternal" style="width:18px;height:18px;min-height:auto">
-                    <span>แนบจำนวนกำลังพลและสถานที่ในข้อความรายงานนี้</span>
+                    <input type="checkbox" id="formIncludeInternal" checked style="width:18px;height:18px;min-height:auto">
+                    <span>แนบจำนวนกำลังพลและสถานที่ในข้อความรายงานนี้ (เอาติ๊กออกเพื่อซ่อน)</span>
                   </label>
                   <div class="chip-bar" style="align-items:center">
                     <input id="formCountInput" type="number" inputmode="numeric" value="100" placeholder="ยอด" style="width:74px;min-height:34px;padding:3px 6px;font-weight:700;text-align:center;border:2px solid var(--blue)">
@@ -3301,10 +3301,16 @@
                 </select>
               </div>
               <div class="num-slot"></div>
+              <div style="margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                  <input type="checkbox" id="medIncludeInternal" checked style="width:18px;height:18px;min-height:auto">
+                  <span>แนบจำนวนนักเรียนและหมายเลขในข้อความ (เอาติ๊กออกเพื่อซ่อน)</span>
+                </label>
+              </div>
               <div class="topic-group" style="margin-top:10px">
-                <div class="topic-title">หมายเหตุทั่วไป (ไม่ระบุหมายเลข อาการ หรือยาในข้อความแชร์)</div>
-                <textarea id="medNote" rows="2" maxlength="2000" placeholder="เว้นว่างเพื่อใช้สำนวนต้นฉบับ (ไม่ใส่หมายเลข อาการ หรือยาในข้อความแชร์)"></textarea>
-                <small style="color:var(--muted);display:block;margin-top:4px">* หมายเลขบุคคลใช้ช่วยนับจำนวนเท่านั้น ไม่แสดงในข้อความแชร์กลุ่ม และไม่เก็บลงฐานข้อมูล</small>
+                <div class="topic-title">หมายเหตุ / อาการ (ถ้ามี)</div>
+                <textarea id="medNote" rows="2" maxlength="2000" placeholder="เช่น เจ็บขา ปวดตา หรือเว้นว่างเพื่อใช้สำนวนต้นฉบับ"></textarea>
+                <small style="color:var(--muted);display:block;margin-top:4px">* ตรวจสอบห้อง LINE ปลายทางก่อนส่งข้อมูลอาการหรือหมายเลข (ไม่เก็บลงฐานข้อมูล)</small>
               </div>
             </div>
 
@@ -3358,8 +3364,15 @@
 
               <div class="num-slot"></div>
               <div id="leaveDueWrap" style="margin-top:8px;padding:10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">
-                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">กำหนดกลับ (ช่วยเตือนความจำเฉพาะหน้านี้ ไม่แสดงในข้อความแชร์และไม่เก็บลงฐานข้อมูล)</label>
+                <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px">กำหนดกลับ (ไม่บังคับ — หากเลือกจะแสดงในข้อความ)</label>
                 <input id="leaveDue" type="datetime-local">
+              </div>
+              <div style="margin-top:6px;padding:8px 10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+                  <input type="checkbox" id="leaveIncludeInternal" checked style="width:18px;height:18px;min-height:auto">
+                  <span>แนบจำนวน หมายเลข และกำหนดกลับในข้อความ (เอาติ๊กออกเพื่อซ่อน)</span>
+                </label>
+                <small style="color:var(--muted);display:block;margin-top:3px">* ตรวจสอบห้อง LINE ปลายทางก่อนส่ง (ไม่เก็บลงฐานข้อมูล)</small>
               </div>
             </div>
 
@@ -4451,6 +4464,18 @@
       render();
     };
 
+    function formatThaiDateTime(dtVal) {
+      const m = String(dtVal || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+      if (!m) return '';
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const mon = months[Number(m[2]) - 1];
+      if (!mon) return '';
+      const day = Number(m[3]);
+      const yy = String(Number(m[1]) + 543).slice(-2);
+      const timePart = (m[4] && m[5]) ? ` เวลา ${m[4]}${m[5]}` : '';
+      return `${day} ${mon} ${yy}${timePart}`;
+    }
+
     function cleanDutyRoleTitle(rawRole) {
       const s = String(rawRole || '').replace(/^นักเรียน\s*/, '').trim();
       if (!s) return 'เจ้าหน้าที่';
@@ -4475,17 +4500,25 @@
       }
 
       if (currentCat === 'med') {
-        // หมวด 10: การแพทย์ — ข้อมูลหมายเลข อาการ ยา และรายละเอียดการรักษา จำกัดเฉพาะรายงานภายใน
         const type = $('medType').value || 'เดินทางไปหมวดแพทย์';
+        const includeInternal = $('medIncludeInternal') ? $('medIncludeInternal').checked : true;
+        if (includeInternal) {
+          if (numCount > 0) lines.push(`นักเรียน ${numCount} นาย`);
+          if (numStr) lines.push(`หมายเลข ${numStr}`);
+        }
         lines.push(type);
         const note = $('medNote').value.trim();
         if (note) lines.push(note);
         if (timeLine) lines.push(timeLine);
 
       } else if (currentCat === 'leave') {
-        // หมวด 11: การลา — รายละเอียดรายบุคคล วันที่เริ่มลา และกำหนดกลับ ใช้ในรายงานภายในตามสิทธิ์
         const type = $('leaveType').value || 'เริ่มลา';
         const customReason = $('leaveNote').value.trim();
+        const includeInternal = $('leaveIncludeInternal') ? $('leaveIncludeInternal').checked : true;
+        if (includeInternal) {
+          if (numCount > 0) lines.push(`นักเรียน ${numCount} นาย`);
+          if (numStr) lines.push(`หมายเลข ${numStr}`);
+        }
         if (type === 'กลับจากลา') {
           if ($('leaveBagChecked')?.checked) {
             lines.push('ตรวจค้นกระเป๋า ไม่เจอสิ่งผิดระเบียบ');
@@ -4497,6 +4530,10 @@
             lines.push(customReason.startsWith('ลา') ? customReason : `ลาไป ${customReason}`);
           } else {
             lines.push(leaveReasonGo || 'ลาไปรับปริญญา');
+          }
+          if (includeInternal) {
+            const dueStr = formatThaiDateTime($('leaveDue')?.value);
+            if (dueStr) lines.push(`มีกำหนดกลับวันที่ ${dueStr}`);
           }
         }
         if (timeLine) lines.push(timeLine);
@@ -5625,9 +5662,9 @@
         }
         $('showTimeLine').checked = true;
       } else if (cat === 'formation') {
-        $('showTimeLine').checked = false;
+        $('showTimeLine').checked = true;
       } else if (cat === 'leave') {
-        $('showTimeLine').checked = false;
+        $('showTimeLine').checked = true;
       } else if (cat === 'welfare') {
         const activeWel = document.querySelector('#panel-welfare [data-select-target="welfareType"] .tap-btn.active');
         $('showTimeLine').checked = !activeWel?.dataset?.notime;
@@ -5805,7 +5842,7 @@
           if (targetId === 'leaveType') {
             if ($('leaveDueWrap')) $('leaveDueWrap').hidden = val !== 'เริ่มลา';
             if ($('leaveBagWrap')) $('leaveBagWrap').hidden = val !== 'กลับจากลา';
-            $('showTimeLine').checked = false;
+            $('showTimeLine').checked = true;
           } else if (targetId === 'welfareType') {
             if ($('welfareHourBox')) $('welfareHourBox').hidden = val !== '__WELFARE_VOL_HR__';
             $('showTimeLine').checked = !btn.dataset.notime;
@@ -5877,6 +5914,9 @@
     });
     if ($('officeDailyRange')) $('officeDailyRange').addEventListener('input', render);
     if ($('leaveBagChecked')) $('leaveBagChecked').onchange = render;
+    if ($('medIncludeInternal')) $('medIncludeInternal').onchange = render;
+    if ($('leaveIncludeInternal')) $('leaveIncludeInternal').onchange = render;
+    if ($('leaveDue')) $('leaveDue').addEventListener('change', render);
     ['routineEatBuddhist', 'routineEatIslam'].forEach(id => {
       if ($(id)) $(id).addEventListener('input', () => {
         const b = Number($('routineEatBuddhist')?.value || 0);
