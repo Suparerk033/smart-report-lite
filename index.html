@@ -2569,35 +2569,33 @@
               <div class="topic-group">
                 <div class="topic-title">รายงานตามรอบ (4 รอบต่อวัน)</div>
                 <div class="tap-grid">
-                  <button type="button" class="tap-btn active" data-ico="sun" data-instant="รายงานรอบ 1 เรียบร้อย" data-notime="1">
-                    <strong>รอบ 1 · เช้า<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">07:00 - 09:00</span></strong>
+                  <button type="button" class="tap-btn active" data-ico="sun" data-instant="__R_1__" data-notime="1">
+                    <strong>รอบ 1 · เช้า<span id="round1Sub" style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">07:00 - 09:00 • รวมน้ำ</span></strong>
                   </button>
                   <button type="button" class="tap-btn" data-ico="clock" data-instant="รายงานรอบ 2 เรียบร้อย" data-notime="1">
                     <strong>รอบ 2 · เที่ยงวัน<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">12:00 - 13:00</span></strong>
                   </button>
-                  <button type="button" class="tap-btn" data-ico="clock" data-instant="รายงานรอบ 3 เรียบร้อย" data-notime="1">
-                    <strong>รอบ 3 · เย็น<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">17:00 - 18:00</span></strong>
+                  <button type="button" class="tap-btn" data-ico="clock" data-instant="__R_3__" data-notime="1">
+                    <strong>รอบ 3 · เย็น<span id="round3Sub" style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">17:00 - 18:00 • รวมน้ำ</span></strong>
                   </button>
                   <button type="button" class="tap-btn" data-ico="moon" data-instant="รายงานรอบ 4 เรียบร้อย" data-notime="1">
                     <strong>รอบ 4 · เข้านอน<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">21:00 - 22:00</span></strong>
                   </button>
                 </div>
+                <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:8px;padding:7px 10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">
+                  <input type="checkbox" id="roundAutoWater" checked style="width:18px;height:18px;min-height:auto">
+                  <span>แนบรายงานน้ำอัตโนมัติในรอบ 1 และรอบ 3 (เอาติ๊กออกเพื่อส่งเฉพาะรอบ)</span>
+                </label>
               </div>
 
               <div class="topic-group">
-                <div class="topic-title">รายงานน้ำ (2 รอบต่อวัน)</div>
+                <div class="topic-title">ส่งเฉพาะรายงานน้ำ (2 รอบต่อวัน)</div>
                 <div class="tap-grid">
                   <button type="button" class="tap-btn" data-ico="droplet" data-instant="รายงานน้ำ รอบ 1 (เช้า) เรียบร้อย" data-notime="1">
                     <strong>น้ำรอบ 1 · เช้า<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">07:00 - 09:00</span></strong>
                   </button>
                   <button type="button" class="tap-btn" data-ico="droplet" data-instant="รายงานน้ำ รอบ 3 (บ่าย) เรียบร้อย" data-notime="1">
                     <strong>น้ำรอบ 3 · บ่าย<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">17:00 - 18:00</span></strong>
-                  </button>
-                  <button type="button" class="tap-btn" data-ico="check" data-instant="__RW_1__" data-notime="1">
-                    <strong>รอบ 1 + น้ำรอบ 1<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">เช้า • 07:00 - 09:00</span></strong>
-                  </button>
-                  <button type="button" class="tap-btn" data-ico="check" data-instant="__RW_3__" data-notime="1">
-                    <strong>รอบ 3 + น้ำรอบ 3<span style="display:block;font-size:11.5px;font-weight:500;color:var(--muted);margin-top:1px">บ่าย/เย็น • 17:00 - 18:00</span></strong>
                   </button>
                   <button type="button" class="tap-btn" id="roundWaterComboBtn" data-ico="check" data-instant="__ROUND_WATER_COMBO__" data-notime="1" style="grid-column:1 / -1">
                     <strong>เลือกจับคู่รอบและน้ำเอง</strong>
@@ -4670,12 +4668,13 @@
         if (timeLine) lines.push(timeLine);
 
       } else if (currentCat === 'round') {
-        if (instantText === '__RW_1__') {
+        const withWater = $('roundAutoWater') ? $('roundAutoWater').checked : true;
+        if (instantText === '__R_1__') {
           lines.push('รายงานรอบ 1 เรียบร้อย');
-          lines.push('รายงานน้ำ รอบ 1 (เช้า) เรียบร้อย');
-        } else if (instantText === '__RW_3__') {
+          if (withWater) lines.push('รายงานน้ำ รอบ 1 (เช้า) เรียบร้อย');
+        } else if (instantText === '__R_3__') {
           lines.push('รายงานรอบ 3 เรียบร้อย');
-          lines.push('รายงานน้ำ รอบ 3 (บ่าย) เรียบร้อย');
+          if (withWater) lines.push('รายงานน้ำ รอบ 3 (บ่าย) เรียบร้อย');
         } else if (instantText === '__ROUND_WATER_COMBO__') {
           const wLabel = comboWaterNum === '3' ? 'รอบ 3 (บ่าย)' : 'รอบ 1 (เช้า)';
           lines.push(`รายงานรอบ ${comboRoundNum || '1'} เรียบร้อย`);
@@ -6008,6 +6007,14 @@
     });
 
     // Category 2: รอบและน้ำพร้อมกัน
+    if ($('roundAutoWater')) {
+      $('roundAutoWater').onchange = () => {
+        const on = $('roundAutoWater').checked;
+        if ($('round1Sub')) $('round1Sub').textContent = on ? '07:00 - 09:00 • รวมน้ำ' : '07:00 - 09:00';
+        if ($('round3Sub')) $('round3Sub').textContent = on ? '17:00 - 18:00 • รวมน้ำ' : '17:00 - 18:00';
+        render();
+      };
+    }
     document.querySelectorAll('#comboRoundPick [data-c-round]').forEach(b => {
       b.onclick = () => {
         document.querySelectorAll('#comboRoundPick .tap-btn').forEach(x => x.classList.remove('active'));
