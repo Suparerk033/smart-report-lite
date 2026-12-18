@@ -15,6 +15,11 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230f2238%22%2F%3E%3Cpath%20d%3D%22M16%2020c0-3.3%202.7-6%206-6h20c3.3%200%206%202.7%206%206v16c0%203.3-2.7%206-6%206H29l-9%207v-7h-2c-1.1%200-2-.9-2-2V20z%22%20fill%3D%22%2306c755%22%2F%3E%3Cpath%20d%3D%22M34%2019l-8%2010h6l-2%209%208-10h-6l2-9z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230f2238%22%2F%3E%3Cpath%20d%3D%22M16%2020c0-3.3%202.7-6%206-6h20c3.3%200%206%202.7%206%206v16c0%203.3-2.7%206-6%206H29l-9%207v-7h-2c-1.1%200-2-.9-2-2V20z%22%20fill%3D%22%2306c755%22%2F%3E%3Cpath%20d%3D%22M34%2019l-8%2010h6l-2%209%208-10h-6l2-9z%22%20fill%3D%22%23ffffff%22%2F%3E%3C%2Fsvg%3E">
   <title>SMART REPORT Lite • ตัวช่วยสร้างข้อความส่ง LINE</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://cdn.jsdelivr.net/gh/lazywasabi/thai-web-fonts@7/fonts/LINESeedSansTH/LINESeedSansTH.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --navy: #0f2238;
@@ -3339,7 +3344,10 @@
 
                 <div class="topic-title">เลือกประเภท / เหตุผลการลา</div>
                 <div class="tap-grid" id="leaveReasonGroup" style="margin-bottom:8px">
-                  <button type="button" class="tap-btn active" data-ico="book" data-leave-go="ลาไปรับปริญญา" data-leave-back="รับปริญญา">
+                  <button type="button" class="tap-btn active" data-ico="route" data-leave-go="ลากลับบ้าน" data-leave-back="กลับบ้าน" style="grid-column:1 / -1">
+                    <strong>ลากลับบ้าน</strong>
+                  </button>
+                  <button type="button" class="tap-btn" data-ico="book" data-leave-go="ลาไปรับปริญญา" data-leave-back="รับปริญญา">
                     <strong>รับปริญญา</strong>
                   </button>
                   <button type="button" class="tap-btn" data-ico="sparkles" data-leave-go="ลาไปตัดชุดครุย" data-leave-back="ตัดชุดครุย">
@@ -3358,6 +3366,11 @@
                     <strong>ลากิจส่วนตัว</strong>
                   </button>
                 </div>
+                <label id="leaveFromCompanyWrap" style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;min-height:36px;margin:2px 0 6px">
+                  <input type="checkbox" id="leaveFromCompany" checked style="width:18px;height:18px;min-height:auto">
+                  <span>ขึ้นต้นด้วย "เดินทางจากกองร้อย"</span>
+                </label>
+                <input id="leavePlace" maxlength="120" placeholder="จังหวัด / ปลายทาง (เช่น ระยอง, ชลบุรี — ไม่บังคับ)" style="margin-bottom:6px">
                 <label id="leaveBagWrap" style="display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;min-height:36px;margin:4px 0 6px" hidden>
                   <input type="checkbox" id="leaveBagChecked" style="width:18px;height:18px;min-height:auto">
                   <span>แนบ "ตรวจค้นกระเป๋า ไม่เจอสิ่งผิดระเบียบ"</span>
@@ -4026,8 +4039,8 @@
     let comboWaterNum = '1';
     let inspectHrVal = '1';
     let welfareHrVal = '1';
-    let leaveReasonGo = 'ลาไปรับปริญญา';
-    let leaveReasonBack = 'รับปริญญา';
+    let leaveReasonGo = 'ลากลับบ้าน';
+    let leaveReasonBack = 'กลับบ้าน';
     let phoneTpl = 'p4_1';
     let studyQuickOverride = '';
     let last3SetRound = 1;
@@ -4515,6 +4528,10 @@
       } else if (currentCat === 'leave') {
         const type = $('leaveType').value || 'เริ่มลา';
         const customReason = $('leaveNote').value.trim();
+        const rawPlace = ($('leavePlace')?.value || '').trim();
+        const placeSuffix = rawPlace
+          ? (/^จังหวัด/.test(rawPlace) ? rawPlace : (/^(จ\.|กรุงเทพ|กทม\.|ที่|ณ)/.test(rawPlace) ? ' ' + rawPlace : 'จังหวัด' + rawPlace))
+          : '';
         const includeInternal = $('leaveIncludeInternal') ? $('leaveIncludeInternal').checked : true;
         if (includeInternal) {
           if (numCount > 0) lines.push(`นักเรียน ${numCount} นาย`);
@@ -4525,13 +4542,13 @@
             lines.push('ตรวจค้นกระเป๋า ไม่เจอสิ่งผิดระเบียบ');
           }
           const cleanR = customReason ? customReason.replace(/^ลา(ไป)?\s*/, '') : (leaveReasonBack || 'ลากิจส่วนตัว');
-          lines.push(`กลับจากลา - ${cleanR}`);
+          lines.push(`กลับจากลา - ${cleanR}${placeSuffix}`);
         } else {
-          if (customReason) {
-            lines.push(customReason.startsWith('ลา') ? customReason : `ลาไป ${customReason}`);
-          } else {
-            lines.push(leaveReasonGo || 'ลาไปรับปริญญา');
-          }
+          const reasonText = customReason
+            ? (customReason.startsWith('ลา') ? customReason : `ลาไป ${customReason}`)
+            : (leaveReasonGo || 'ลากลับบ้าน');
+          const prefix = $('leaveFromCompany')?.checked ? 'เดินทางจากกองร้อย ' : '';
+          lines.push(`${prefix}${reasonText}${placeSuffix}`);
           if (includeInternal) {
             const dueStr = formatThaiDateTime($('leaveDue')?.value);
             if (dueStr) lines.push(`มีกำหนดกลับวันที่ ${dueStr}`);
@@ -5228,7 +5245,7 @@
       const hasWork = photos.length > 0 || isManualEdit || !!extraTemplateOverride || val('numbers') || val('kbdNumInput') || val('leaveDue') || val('dutyExtraNote') || val('phoneExtraNote') || val('parcelLines') || NOTE_KEYS.some(k => val(k + 'Note'));
       if (hasWork && !window.confirm('ล้างข้อความที่พิมพ์/แก้ไว้ และรูปที่แนบไว้ทั้งหมด?')) return;
       NOTE_KEYS.forEach(k => { const el = $(k + 'Note'); if (el) el.value = ''; });
-      ['leaveDue', 'dutyExtraNote', 'phoneExtraNote', 'phoneMultiLines', 'parcelLines', 'parcelMissingLines', 'parcelLateNum', 'parcelLateItems', 'formCustomAct', 'dutyCustomRoleInput', 'numbers', 'kbdNumInput', 'manualMessage'].forEach(id => { const el = $(id); if (el) el.value = ''; });
+      ['leaveDue', 'leavePlace', 'dutyExtraNote', 'phoneExtraNote', 'phoneMultiLines', 'parcelLines', 'parcelMissingLines', 'parcelLateNum', 'parcelLateItems', 'formCustomAct', 'dutyCustomRoleInput', 'numbers', 'kbdNumInput', 'manualMessage'].forEach(id => { const el = $(id); if (el) el.value = ''; });
       if (phoneTpl === 'p4_1' && $('phoneExtraNote')) $('phoneExtraNote').value = 'สำหรับประจำที่กองร้อยช่วงเช้า';
       clearPhoto(); draft = null; localShareDraft = null;
       setCategory(currentCat);
@@ -5842,6 +5859,7 @@
           }
           if (targetId === 'leaveType') {
             if ($('leaveDueWrap')) $('leaveDueWrap').hidden = val !== 'เริ่มลา';
+            if ($('leaveFromCompanyWrap')) $('leaveFromCompanyWrap').hidden = val !== 'เริ่มลา';
             if ($('leaveBagWrap')) $('leaveBagWrap').hidden = val !== 'กลับจากลา';
             $('showTimeLine').checked = true;
           } else if (targetId === 'welfareType') {
@@ -5915,6 +5933,8 @@
     });
     if ($('officeDailyRange')) $('officeDailyRange').addEventListener('input', render);
     if ($('leaveBagChecked')) $('leaveBagChecked').onchange = render;
+    if ($('leaveFromCompany')) $('leaveFromCompany').onchange = render;
+    if ($('leavePlace')) $('leavePlace').addEventListener('input', render);
     if ($('medIncludeInternal')) $('medIncludeInternal').onchange = render;
     document.querySelectorAll('#medReasonChips [data-med-reason]').forEach(ch => {
       ch.onclick = () => {
