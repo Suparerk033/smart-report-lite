@@ -2692,6 +2692,32 @@
     [data-theme="dark"] .sum-kpi.leave strong { color: #e9d5ff; }
     [data-theme="dark"] .sum-kpi.duty { background: rgba(99, 102, 241, 0.2); border-color: #818cf8; }
     [data-theme="dark"] .sum-kpi.duty strong { color: #c7d2fe; }
+    .rc-duty-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .rc-duty-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      padding: 7px 11px;
+      min-height: 44px;
+      border-radius: 11px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .rc-duty-pill:active { transform: scale(0.96); }
+    .rc-duty-pill .rc-dp-sub { font-size: 11px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .rc-duty-pill.on { background: #eef2ff; border-color: #4f46e5; color: #312e81; }
+    .rc-duty-pill.on .rc-dp-sub { color: #4338ca; }
+    .rc-duty-pill.partial { background: #f5f3ff; border-color: #818cf8; color: #3730a3; }
+    [data-theme="dark"] .rc-duty-pill.on { background: rgba(99, 102, 241, 0.32) !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
+    [data-theme="dark"] .rc-duty-pill.on .rc-dp-sub { color: #c7d2fe !important; }
+    [data-theme="dark"] .rc-duty-pill.partial { background: rgba(99, 102, 241, 0.18) !important; border-color: #6366f1 !important; color: #e0e7ff !important; }
   </style>
 </head>
 
@@ -4106,6 +4132,17 @@
               <button type="button" id="rcTopCopyBtn" style="min-height:42px;font-size:13.5px">📋 คัดลอกสรุปยอด</button>
               <button type="button" id="rcTopSendBtn" class="green" style="min-height:42px;font-size:13.5px">💬 ส่งสรุปยอด LINE</button>
             </div>
+          </div>
+
+          <div class="card" id="rcDutyQuickCard">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:8px">
+              <div>
+                <div class="topic-title" style="margin:0">⚡ ดึง / คืนทีละชุดเวร (จากแท็บ ⚙️ ชุดเวร)</div>
+                <small style="color:var(--muted);font-weight:600">แตะเพื่อจำหน่ายทั้งชุดทันที • แตะซ้ำเพื่อคืนกลับเข้าแถว</small>
+              </div>
+              <button type="button" id="rcGoStaffBtn" class="btn-sm">⚙️ แก้เลขชุดเวร</button>
+            </div>
+            <div id="rcDutyQuickGrid" class="rc-duty-grid"></div>
           </div>
 
           <div class="card">
@@ -7646,6 +7683,7 @@
       if (DUTY_TEAMS[dutyTeam]) syncDutyPlaceUI(DUTY_TEAMS[dutyTeam].place || '');
       renderDutyTeams();
       applyUnitConfigToUI();
+      if (typeof renderRollCall === 'function' && rcData) renderRollCall();
     }
 
     $('refreshDutyTeams').onclick = () => tab('staff');
@@ -7979,8 +8017,78 @@
       if ($('rcQuickSumLbl')) $('rcQuickSumLbl').textContent = `รวม ${sum} นาย`;
     }
 
+    function renderRollCallDutyTeams() {
+      const box = $('rcDutyQuickGrid');
+      if (!box || !rcData) return;
+      box.replaceChildren();
+      const roster = rcAllRosterSet();
+      const placeholders = new Set(['001', '002', '003', '004', '005']);
+      const outOfRangeReal = [];
+      let rendered = 0;
+
+      Object.entries(DUTY_TEAMS || {}).forEach(([key, info]) => {
+        if (key === 'other_staff') return;
+        const roleLbl = cleanDutyRoleTitle(info.role).replace(/^เจ้าหน้าที่/, '').trim() || 'จนท.';
+        const allNums = [...new Set(String(info.nums || '').trim().split(/[\s,;]+/).map(normalizeToken).filter(x => /^\d{3}$/.test(x)))];
+        if (!allNums.length) return;
+        const inRoster = allNums.filter(n => roster.has(n));
+        const outRoster = allNums.filter(n => !roster.has(n));
+        outRoster.forEach(n => { if (!placeholders.has(n) && !outOfRangeReal.includes(n)) outOfRangeReal.push(n); });
+        if (!inRoster.length) return;
+
+        const dutyOut = inRoster.filter(n => rcData.status[n]?.cat === 'duty').length;
+        const avail = inRoster.filter(n => !rcData.status[n] || (rcData.status[n].cat !== 'med' && rcData.status[n].cat !== 'leave'));
+        const protectedCnt = inRoster.length - avail.length;
+        const isAllOn = avail.length > 0 && avail.every(n => rcData.status[n]?.cat === 'duty');
+        const isPartial = !isAllOn && dutyOut > 0;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rc-duty-pill' + (isAllOn ? ' on' : isPartial ? ' partial' : '');
+        btn.dataset.rcDutyKey = key;
+        const mainText = (isAllOn ? '✓ ' : '🔵 ') + roleLbl + ' (' + (isPartial ? `${dutyOut}/${inRoster.length}` : `${inRoster.length} นาย`) + ')';
+        const numPrev = inRoster.slice(0, 5).join(' ') + (inRoster.length > 5 ? ` +${inRoster.length - 5}` : '');
+        const subText = numPrev + (outRoster.length ? ` • นอกช่วง ${outRoster.length}` : '');
+        btn.append(elem('span', mainText), elem('span', subText, 'rc-dp-sub'));
+
+        btn.onclick = () => {
+          if (!rcData) return;
+          if (isAllOn) {
+            let removed = 0;
+            inRoster.forEach(n => {
+              if (rcData.status[n]?.cat === 'duty') { delete rcData.status[n]; removed++; }
+            });
+            saveLocalRollCall();
+            renderRollCall();
+            toast(`↩️ คืน ${roleLbl} ${removed} นาย กลับเข้าแถวแล้ว`);
+          } else {
+            const at = thaiTime();
+            let added = 0;
+            avail.forEach(n => {
+              rcData.status[n] = { cat: 'duty', label: roleLbl.slice(0, 40), at };
+              added++;
+            });
+            saveLocalRollCall();
+            renderRollCall();
+            toast(`🔵 จำหน่าย ${roleLbl} ${added} นายแล้ว` + (protectedCnt ? ` (คงป่วย/ลา ${protectedCnt} นาย)` : '') + (outRoster.length ? ` • ข้ามเลขนอกช่วง ${outRoster.join(' ')}` : ''));
+          }
+        };
+        box.append(btn);
+        rendered++;
+      });
+
+      if (!rendered) {
+        if (outOfRangeReal.length) {
+          box.append(elem('p', `⚠️ พบเลขชุดเวรอยู่นอกช่วงบัญชีพล 3 หมวดปัจจุบัน (${outOfRangeReal.slice(0, 8).join(' ')}) — กด "⚙️ ตั้งยอด มว.1/2/3" เพื่อขยายช่วงเลขให้ครอบคลุม หรือแก้เลขในแท็บ ⚙️ ชุดเวร`, 'muted'));
+        } else {
+          box.append(elem('p', 'ยังไม่ได้ใส่หมายเลขจริงในแท็บ ⚙️ ชุดเวร — กด "⚙️ แก้เลขชุดเวร" เพื่อกรอกเลขเจ้าหน้าที่แต่ละกลุ่มครั้งเดียว แล้วกลับมาแตะดึง/คืนทีละชุดที่นี่ได้เลย', 'muted'));
+        }
+      }
+    }
+
     function renderRollCall() {
       if (!rcData) return;
+      renderRollCallDutyTeams();
       const { counts, byPlatoon, extras } = rcStats();
       if ($('rcTabBadge')) $('rcTabBadge').textContent = counts.total ? `${counts.present}/${counts.total}` : '';
       if ($('rcTotalNum')) $('rcTotalNum').textContent = counts.total;
@@ -8398,6 +8506,7 @@
       if ($(id)) $(id).onclick = () => $('rcSendLineBtn')?.click();
     });
     if ($('rcHomeEditBtn')) $('rcHomeEditBtn').onclick = () => tab('rollcall');
+    if ($('rcGoStaffBtn')) $('rcGoStaffBtn').onclick = () => tab('staff');
     if ($('sumGoRcBtn')) $('sumGoRcBtn').onclick = () => tab('rollcall');
 
     // =========================================================================
