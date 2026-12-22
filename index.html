@@ -2593,7 +2593,105 @@
     [data-theme="dark"] .rc-tile.st-leave, [data-theme="dark"] .rc-paint-btn.active[data-rc-paint="leave"] { background: rgba(168, 85, 247, 0.28) !important; border-color: #c084fc !important; color: #f3e8ff !important; }
     [data-theme="dark"] .rc-tile.st-other, [data-theme="dark"] .rc-paint-btn.active[data-rc-paint="other"] { background: rgba(245, 158, 11, 0.28) !important; border-color: #fbbf24 !important; color: #fef3c7 !important; }
     [data-theme="dark"] .rc-paint-btn.active[data-rc-paint="present"] { background: rgba(16, 185, 129, 0.28) !important; border-color: #34d399 !important; color: #d1fae5 !important; }
+    .rc-tab-badge:empty { display: none; }
     [data-theme="dark"] .rc-warn-box { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    /* Quick Home Headcount Card & Daily Summary Dashboard */
+    .rc-quick-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: grid;
+      gap: 7px;
+    }
+    .rc-quick-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rc-quick-title { font-size: 13.5px; font-weight: 700; color: var(--navy); }
+    .rc-quick-nums { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .rc-qpill {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+    }
+    .rc-qpill.ok { background: var(--green-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .rc-qpill.out { background: var(--amber-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .rc-qpill.zero { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+    .rc-quick-break { display: flex; flex-wrap: wrap; gap: 5px; font-size: 11.5px; font-weight: 600; }
+    .rc-quick-break span {
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .rc-quick-acts { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 6px; }
+    .rc-quick-acts button { min-height: 38px; padding: 6px 8px; font-size: 12.5px; font-weight: 700; border-radius: 10px; }
+    .sum-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    @media (max-width: 540px) { .sum-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sum-kpi {
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .sum-kpi small { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .sum-kpi strong { display: block; font-size: 22px; font-weight: 700; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .sum-kpi.med { background: #fef2f2; border-color: #fca5a5; }
+    .sum-kpi.med strong { color: #b91c1c; }
+    .sum-kpi.leave { background: #faf5ff; border-color: #d8b4fe; }
+    .sum-kpi.leave strong { color: #7e22ce; }
+    .sum-kpi.duty { background: #eef2ff; border-color: #a5b4fc; }
+    .sum-kpi.duty strong { color: #3730a3; }
+    .sum-rc-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+    .sum-rc-pill { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); }
+    .sum-cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      margin-bottom: 6px;
+      font-size: 13.5px;
+    }
+    .sum-cat-bar-wrap { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; max-width: 140px; }
+    .sum-cat-bar { height: 100%; border-radius: 99px; background: var(--blue); }
+    .sum-check-list { display: grid; gap: 6px; margin: 8px 0; }
+    .sum-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 13.5px;
+    }
+    .sum-check-item input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; flex-shrink: 0; }
+    .sum-check-item span { flex: 1; word-break: break-word; }
+    .sum-check-time { font-size: 11px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    [data-theme="dark"] .rc-quick-card { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); border-color: #334155; }
+    [data-theme="dark"] .rc-quick-title { color: #f1f5f9; }
+    [data-theme="dark"] .rc-qpill.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #34d399; }
+    [data-theme="dark"] .rc-qpill.out { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border-color: #fbbf24; }
+    [data-theme="dark"] .sum-kpi.med { background: rgba(239, 68, 68, 0.2); border-color: #f87171; }
+    [data-theme="dark"] .sum-kpi.med strong { color: #fca5a5; }
+    [data-theme="dark"] .sum-kpi.leave { background: rgba(168, 85, 247, 0.2); border-color: #c084fc; }
+    [data-theme="dark"] .sum-kpi.leave strong { color: #e9d5ff; }
+    [data-theme="dark"] .sum-kpi.duty { background: rgba(99, 102, 241, 0.2); border-color: #818cf8; }
+    [data-theme="dark"] .sum-kpi.duty strong { color: #c7d2fe; }
   </style>
 </head>
 
@@ -2613,6 +2711,7 @@
       <div class="nav-pills" id="topNav">
         <button type="button" data-tab="create" class="on">⚡ รายงาน</button>
         <button type="button" data-tab="rollcall" id="rollcallTab">👥 ยอดพล <span id="rcTabBadge" class="rc-tab-badge"></span></button>
+        <button type="button" data-tab="summary" id="summaryTab">📊 สรุปยอด <span id="sumTabBadge" class="rc-tab-badge"></span></button>
         <button type="button" data-tab="staff" id="staffTab">⚙️ ชุดเวร</button>
       </div>
     </div>
@@ -2653,6 +2752,22 @@
               </div>
               <!-- Static mode status (no database / no saved history) -->
               <div class="chat-history-feed"><div class="chat-sent-row"><span class="chat-sent-meta">พร้อมรายงาน • แตะเลือกหมวดด้านล่าง (ไม่เก็บประวัติบนเซิร์ฟเวอร์)</span></div></div>
+              <!-- Quick 1-Tap Live Headcount Summary Card -->
+              <div id="rcQuickCard" class="rc-quick-card">
+                <div class="rc-quick-top">
+                  <div class="rc-quick-title">👥 ยอดพลวันนี้ <span id="rcHomeUnit" style="font-weight:500;color:var(--muted)"></span></div>
+                  <div class="rc-quick-nums">
+                    <span class="rc-qpill ok">อยู่ <strong id="rcHomePresent">0/0</strong></span>
+                    <span class="rc-qpill zero" id="rcHomeOutPill">จำหน่าย <strong id="rcHomeOut">0</strong></span>
+                  </div>
+                </div>
+                <div id="rcHomeBreak" class="rc-quick-break" hidden></div>
+                <div class="rc-quick-acts">
+                  <button type="button" id="rcHomeSendBtn" class="green">💬 ส่งสรุปยอด LINE</button>
+                  <button type="button" id="rcHomeCopyBtn">📋 คัดลอก</button>
+                  <button type="button" id="rcHomeEditBtn">✏️ เช็คยอด</button>
+                </div>
+              </div>
               <div class="mode-tabs-grid" id="catGrid"></div>
             </div>
 
@@ -3986,6 +4101,10 @@
             </div>
             <div id="rcPlatoonBar" class="rc-platoon-bar"></div>
             <div id="rcExtraWarn" class="rc-warn-box" hidden></div>
+            <div class="grid-2" style="margin-top:10px">
+              <button type="button" id="rcTopCopyBtn" style="min-height:42px;font-size:13.5px">📋 คัดลอกสรุปยอด</button>
+              <button type="button" id="rcTopSendBtn" class="green" style="min-height:42px;font-size:13.5px">💬 ส่งสรุปยอด LINE</button>
+            </div>
           </div>
 
           <div class="card">
@@ -4019,7 +4138,7 @@
             <div id="rcGrid"></div>
           </div>
 
-          <div class="card">
+          <div class="card" id="rcPreviewCard">
             <div class="topic-title" style="margin-bottom:6px">2. ข้อความสรุปยอดพลส่ง LINE</div>
             <div class="chip-bar" id="rcTitleChips" style="margin-bottom:8px">
               <button type="button" class="chip active" data-rc-title="สรุปยอดกำลังพล">สรุปยอดกำลังพล</button>
@@ -4032,7 +4151,7 @@
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rcShowPlatoons" style="width:17px;height:17px;min-height:auto"><span>แยกยอด มว.1/2/3</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="rcShowTime" checked style="width:17px;height:17px;min-height:auto"><span>ใส่เวลา</span></label>
             </div>
-            <div id="rcPreview" class="preview-screen" aria-live="polite" style="margin-bottom:10px"></div>
+            <div id="rcPreview" class="preview-screen" aria-live="polite" style="margin-bottom:10px;max-height:300px"></div>
             <div class="grid-2">
               <button type="button" id="rcCopyBtn" style="min-height:48px">📋 คัดลอกสรุปยอด</button>
               <button type="button" id="rcSendLineBtn" class="green" style="min-height:48px">💬 ส่งสรุปยอดไป LINE</button>
@@ -4083,6 +4202,92 @@
               <button type="button" id="rcSaveRosterBtn" class="green" style="width:100%;min-height:48px;font-size:15.5px">💾 บันทึกบัญชีพล 3 หมวด</button>
             </div>
           </details>
+        </div>
+      </section>
+
+      <!-- DAILY SUMMARY & STATS DASHBOARD (Local today-only log on this device) -->
+      <section id="summary" class="panel" hidden>
+        <div class="rc-wrap">
+          <div class="card">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
+              <div>
+                <h2 style="margin:0;font-size:18px">👥 สรุปยอดกำลังพลปัจจุบัน</h2>
+                <small id="sumRcSub" style="color:var(--muted);font-weight:600">อัปเดตสดจากหน้ายอดพล</small>
+              </div>
+              <button type="button" id="sumGoRcBtn" class="btn-sm primary">✏️ เช็ค/แก้ไขยอดพล</button>
+            </div>
+            <div class="rc-kpi-grid">
+              <div class="rc-kpi"><small>ยอดบัญชีพล</small><strong id="sumRcTotal">0</strong></div>
+              <div class="rc-kpi ok"><small>อยู่ในแถว</small><strong id="sumRcPresent">0</strong></div>
+              <div class="rc-kpi out"><small>จำหน่าย</small><strong id="sumRcOut">0</strong></div>
+            </div>
+            <div class="sum-rc-pills">
+              <span class="sum-rc-pill">🔵 จนท. <strong id="sumRcDuty">0</strong></span>
+              <span class="sum-rc-pill">🔴 แพทย์ <strong id="sumRcMed">0</strong></span>
+              <span class="sum-rc-pill">🟣 ลา <strong id="sumRcLeave">0</strong></span>
+              <span class="sum-rc-pill">🟠 อื่น ๆ <strong id="sumRcOther">0</strong></span>
+            </div>
+            <div id="sumRcDetail" style="font-size:12.5px;color:var(--muted);margin-bottom:10px"></div>
+            <div class="grid-2">
+              <button type="button" id="sumRcCopyBtn" style="min-height:46px">📋 คัดลอกสรุปยอดพล</button>
+              <button type="button" id="sumRcSendBtn" class="green" style="min-height:46px">💬 ส่งสรุปยอดพล LINE</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:4px">
+              <div>
+                <h2 style="margin:0;font-size:18px">📊 สถิติรายงานวันนี้</h2>
+                <small id="sumTodayLabel" style="color:var(--muted);font-weight:600">ประจำวันนี้ (รีเซ็ตอัตโนมัติทุกวันใหม่)</small>
+              </div>
+              <button type="button" id="sumClearTodayBtn" class="btn-sm">🗑️ ล้างรายการวันนี้</button>
+            </div>
+            <div class="sum-kpi-grid">
+              <div class="sum-kpi"><small>รายงานวันนี้</small><strong id="sumStatTotal">0</strong></div>
+              <div class="sum-kpi med"><small>การแพทย์/ป่วย</small><strong id="sumStatMed">0</strong></div>
+              <div class="sum-kpi leave"><small>การลา</small><strong id="sumStatLeave">0</strong></div>
+              <div class="sum-kpi duty"><small>จนท./รอบ-น้ำ</small><strong id="sumStatDutyRound">0</strong></div>
+            </div>
+            <div id="summaryRows"></div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
+              <div>
+                <h2 style="margin:0;font-size:18px">📋 สรุปรายงานการปฏิบัติประจำวันอัตโนมัติ</h2>
+                <small style="color:var(--muted);font-weight:600">รวบรวมกิจกรรมที่ส่งตลอดวันเป็นแบบ 0600 - 1700 พร้อมส่ง LINE</small>
+              </div>
+            </div>
+            <div class="chip-bar" id="sumRangeChips" style="margin-bottom:6px">
+              <button type="button" class="chip active" data-sum-range="0600 - 1700">0600 - 1700</button>
+              <button type="button" class="chip" data-sum-range="0530 - 2100">0530 - 2100</button>
+              <button type="button" class="chip" data-sum-range="0600 - 1200">0600 - 1200</button>
+              <button type="button" class="chip" data-sum-range="1300 - 1700">1300 - 1700</button>
+            </div>
+            <input id="sumDailyRange" value="0600 - 1700" placeholder="ช่วงเวลา เช่น 0600 - 1700" style="min-height:40px;margin-bottom:8px">
+            <div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px;font-size:13px">
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyWithRc" style="width:17px;height:17px;min-height:auto"><span>แนบสรุปยอดกำลังพลท้ายรายงาน</span></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyIncludeAll" style="width:17px;height:17px;min-height:auto"><span>รวมรายการ จนท./แพทย์/ลา/ธงสี ด้วย</span></label>
+            </div>
+            <div class="topic-title" style="margin-bottom:4px">รายการกิจกรรมที่ระบบเก็บให้วันนี้ (ติ๊กเลือก/เอาออกได้)</div>
+            <div id="sumDailyChecks" class="sum-check-list"></div>
+            <div style="display:flex;gap:6px;margin:8px 0 6px">
+              <input id="sumAddItemInput" maxlength="140" placeholder="เพิ่มรายการกิจกรรมเอง (เช่น ทดสอบภาคทฤษฎี)..." style="min-height:40px;flex:1">
+              <button type="button" id="sumAddItemBtn" class="primary" style="min-height:40px;white-space:nowrap">＋ เพิ่ม</button>
+            </div>
+            <div class="chip-bar" id="sumPresetChips" style="margin-bottom:10px">
+              <button type="button" class="chip" data-sum-add="ออกกำลังกายตอนเช้า">+ ออกกำลังกายเช้า</button>
+              <button type="button" class="chip" data-sum-add="ทำความสะอาดเขตพื้นที่รับผิดชอบ">+ ทำความสะอาด</button>
+              <button type="button" class="chip" data-sum-add="ฝึกบุคคลท่ามือเปล่า">+ ฝึกท่ามือเปล่า</button>
+              <button type="button" class="chip" data-sum-add="ฝึกบุคคลท่าอาวุธ">+ ฝึกท่าอาวุธ</button>
+              <button type="button" class="chip" data-sum-add="ฝึกท่าหมู่แถวชิด">+ ฝึกหมู่แถวชิด</button>
+            </div>
+            <div id="sumDailyPreview" class="preview-screen" aria-live="polite" style="margin-bottom:10px;max-height:340px"></div>
+            <div class="grid-2">
+              <button type="button" id="sumDailyCopyBtn" style="min-height:48px">📋 คัดลอกสรุปประจำวัน</button>
+              <button type="button" id="sumDailySendBtn" class="green" style="min-height:48px">💬 ส่งสรุปประจำวัน LINE</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -4311,10 +4516,11 @@
     const UNIT_CFG_KEY = 'sr_lite_unit_config';
     const STAFF_KEY = 'sr_lite_staff';
     const ROLLCALL_KEY = 'sr_lite_rollcall';
+    const DAILY_LOG_KEY = 'sr_lite_daily_log';
     const THEME_KEY = 'sr_lite_ui_theme';
     const ANDROID_ORDER_KEY = 'sr_lite_android_order';
     const PENDING_DB_NAME = 'sr-lite-pending';
-    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, THEME_KEY, ANDROID_ORDER_KEY];
+    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, ANDROID_ORDER_KEY];
 
     // State
     const MAX_PHOTOS = 30;
@@ -4375,7 +4581,10 @@
     function applyUnitConfigToUI() {
       unitName = unitConfig.unitName || DEFAULT_UNIT_NAME;
       $('unitNameLabel').textContent = unitName;
+      if ($('rcHomeUnit')) $('rcHomeUnit').textContent = unitName ? `• ${unitName}` : '';
       document.title = `SMART REPORT Lite • ${unitName}`;
+      if ($('rcPreview') && typeof buildRollCallMessage === 'function' && rcData) $('rcPreview').textContent = buildRollCallMessage();
+      if ($('sumDailyPreview') && typeof buildAutoDailySummaryMessage === 'function') $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
 
       if ($('gunTotal')) $('gunTotal').value = unitConfig.gunTotal || 188;
       if ($('gunCheckBtnLabel')) $('gunCheckBtnLabel').textContent = `เช็คปืน ${unitConfig.gunTotal || 188} กระบอก`;
@@ -5435,7 +5644,9 @@
       const text = reportText();
       if (!text) return toast('กรุณากรอกข้อความ');
       try {
-        toast(await copyText(text) ? '📋 คัดลอกข้อความแล้ว' : 'คัดลอกไม่สำเร็จ');
+        const ok = await copyText(text);
+        if (ok) logDailyReport(currentCat, text, photos.length);
+        toast(ok ? '📋 คัดลอกข้อความแล้ว' : 'คัดลอกไม่สำเร็จ');
       } catch (e) {
         toast('คัดลอกไม่สำเร็จ');
       }
@@ -5583,6 +5794,7 @@
       const r = makeEphemeralReport(text, snapshot.length);
       if (!shareErr) {
         const rcMsg = syncRollCallFromReport(currentCat);
+        logDailyReport(currentCat, text, snapshot.length);
         draft = null; localShareDraft = null; clearPhoto();
         toast((withText
           ? '✅ ส่งข้อความและรูปไปที่ LINE แล้ว • ตรวจในกลุ่มว่าครบ'
@@ -5665,6 +5877,7 @@
       localShareDraft = snapshot.length ? { id: r.id, images: snapshot.slice() } : null;
       if (snapshot.length) await persistDraft();
       const rcMsg = !shareErr ? syncRollCallFromReport(currentCat) : '';
+      if (!shareErr) logDailyReport(currentCat, text, snapshot.length);
       toast(!shareErr ? '✅ ส่งข้อความแล้ว' + (snapshot.length ? ' • กด ② ส่งรูปต่อ' : '') + (rcMsg ? ' • ' + rcMsg : '')
         : shareErr.name === 'AbortError' ? 'ยกเลิกการส่งข้อความ • กดส่งอีกครั้งได้ทันที'
         : 'ส่งข้อความไม่สำเร็จ (' + (shareErr.name || 'Error') + ') • ลองอีกครั้ง');
@@ -5691,6 +5904,7 @@
       localShareDraft = snapshot.length ? { id: r.id, images: snapshot.slice() } : null;
       openLineWithText(text);
       const rcMsg = syncRollCallFromReport(currentCat);
+      logDailyReport(currentCat, text, snapshot.length);
       if (snapshot.length) persistDraft(); else pendingClear();
       updateSendButtons();
       const more = snapshot.length ? ' • กลับมาแล้วกด ② ส่งรูปต่อ' : ' • แตะปุ่มรูปในแชท LINE เพื่อแนบหลายรูปเป็นกรอบรวมแท้';
@@ -6938,7 +7152,7 @@
     }
 
     function tab(t) {
-      if (!['create', 'rollcall', 'staff'].includes(t)) return;
+      if (!['create', 'rollcall', 'summary', 'staff'].includes(t)) return;
       if (staffBusy || savingReport) return;
       if (staffDirty && !$('staff').hidden && t !== 'staff' && !window.confirm('ยังไม่ได้บันทึกข้อมูลเจ้าหน้าที่ ออกจากหน้านี้หรือไม่?')) return;
       if (t !== 'staff') staffDirty = false;
@@ -6948,6 +7162,7 @@
       });
       if (t === 'staff') loadStaff();
       if (t === 'rollcall') { syncRollCallLabelChips(); renderRollCall(); }
+      if (t === 'summary') { renderRollCall(); renderSummary(); }
     }
 
     document.querySelectorAll('[data-tab]').forEach(x => {
@@ -6959,6 +7174,7 @@
       applyDutyRoster(buildDutyRoster(saved.groups), saved.fromStorage ? new Set(saved.groups.map(g => g.id)) : null);
       applyUnitConfigToUI();
       initRollCall();
+      renderSummary();
       drawCategoryMenu();
       tab('create');
       $('eventTime').value = thaiTime();
@@ -7676,6 +7892,42 @@
       }
 
       if ($('rcPreview')) $('rcPreview').textContent = buildRollCallMessage();
+
+      // Sync top Quick Headcount Card on Home & Roll Call KPIs on Summary tab
+      if ($('rcHomeUnit')) $('rcHomeUnit').textContent = unitName ? `• ${unitName}` : '';
+      if ($('rcHomePresent')) $('rcHomePresent').textContent = `${counts.present}/${counts.total}`;
+      if ($('rcHomeOut')) $('rcHomeOut').textContent = counts.out;
+      if ($('rcHomeOutPill')) {
+        $('rcHomeOutPill').className = 'rc-qpill ' + (counts.out > 0 ? 'out' : 'zero');
+      }
+      const hb = $('rcHomeBreak');
+      if (hb) {
+        const parts = [];
+        if (counts.duty) parts.push(`🔵 จนท. ${counts.duty}`);
+        if (counts.med) parts.push(`🔴 แพทย์ ${counts.med}`);
+        if (counts.leave) parts.push(`🟣 ลา ${counts.leave}`);
+        if (counts.other) parts.push(`🟠 อื่น ๆ ${counts.other}`);
+        hb.hidden = !parts.length;
+        hb.replaceChildren(...parts.map(t => elem('span', t)));
+      }
+      if ($('sumRcTotal')) $('sumRcTotal').textContent = counts.total;
+      if ($('sumRcPresent')) $('sumRcPresent').textContent = counts.present;
+      if ($('sumRcOut')) $('sumRcOut').textContent = counts.out;
+      if ($('sumRcDuty')) $('sumRcDuty').textContent = counts.duty;
+      if ($('sumRcMed')) $('sumRcMed').textContent = counts.med;
+      if ($('sumRcLeave')) $('sumRcLeave').textContent = counts.leave;
+      if ($('sumRcOther')) $('sumRcOther').textContent = counts.other;
+      if ($('sumRcDetail')) {
+        if (!counts.out) {
+          $('sumRcDetail').textContent = '✅ กำลังพลอยู่ครบทุกคน ยังไม่มีรายการจำหน่าย';
+        } else {
+          const outNums = [...rcAllRosterSet()].sort().filter(n => rcData.status[n]).map(n => `${n}(${rcData.status[n].label || rcData.status[n].cat})`);
+          $('sumRcDetail').textContent = 'รายการจำหน่าย: ' + outNums.slice(0, 20).join(', ') + (outNums.length > 20 ? ` และอีก ${outNums.length - 20} นาย` : '');
+        }
+      }
+      if ($('sumDailyPreview') && $('summary') && !$('summary').hidden) {
+        $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+      }
     }
 
     function computeReportRollCallDelta(cat) {
@@ -7924,9 +8176,288 @@
         if (!text) return;
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
         openLineWithText(text);
+        logDailyReport('routine', text, 0);
         toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งสรุปยอดพล');
       };
     }
+
+    // Bind 1-Tap Quick Headcount Summary buttons (Home card, Roll Call top bar, Summary card)
+    ['rcHomeCopyBtn', 'rcTopCopyBtn', 'sumRcCopyBtn'].forEach(id => {
+      if ($(id)) $(id).onclick = () => $('rcCopyBtn')?.click();
+    });
+    ['rcHomeSendBtn', 'rcTopSendBtn', 'sumRcSendBtn'].forEach(id => {
+      if ($(id)) $(id).onclick = () => $('rcSendLineBtn')?.click();
+    });
+    if ($('rcHomeEditBtn')) $('rcHomeEditBtn').onclick = () => tab('rollcall');
+    if ($('sumGoRcBtn')) $('sumGoRcBtn').onclick = () => tab('rollcall');
+
+    // =========================================================================
+    // DAILY STATS & AUTO END-OF-DAY SUMMARY (0600 - 1700) — Local Today-Only
+    // =========================================================================
+    const DAILY_ACTIVITY_CATS = new Set(['routine', 'formation', 'study', 'gun', 'parcel', 'inspect', 'welfare', 'incident']);
+
+    function thaiIsoDate() {
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const g = t => (parts.find(p => p.type === t) || {}).value || '';
+      return `${g('year')}-${g('month')}-${g('day')}`;
+    }
+
+    function readDailyLog() {
+      const today = thaiIsoDate();
+      try {
+        const raw = JSON.parse(localStorage.getItem(DAILY_LOG_KEY) || 'null');
+        if (raw && raw.date === today && Array.isArray(raw.items)) {
+          return {
+            date: today,
+            items: raw.items,
+            customBullets: Array.isArray(raw.customBullets) ? raw.customBullets : []
+          };
+        }
+      } catch (_) {}
+      return { date: today, items: [], customBullets: [] };
+    }
+
+    function saveDailyLog(log) {
+      try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(log)); } catch (_) {}
+    }
+
+    function extractDailyBullet(cat, text) {
+      const lines = String(text || '').split('\n').map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return '';
+      if (lines[0].startsWith('สรุปยอดกำลังพล') || lines.some(l => l.startsWith('ขอรายงานการปฏิบัติ'))) return '';
+      if (cat === 'gun') return 'เบิก–คืนอาวุธปืนฝึกบุคคลท่าอาวุธ';
+      if (cat === 'parcel') return 'แจกจ่ายพัสดุให้นักเรียน';
+      if (cat === 'inspect') {
+        if (lines[0].includes('ห้องประชุม') || lines[0].includes('โรงนอน')) return 'ตรวจความเรียบร้อยบริเวณกองร้อย';
+        return 'ทำความสะอาดเขตพื้นที่รับผิดชอบ';
+      }
+      const meaningful = lines.filter(l => !/^เวลา\s*\d{4}$/.test(l) && !/^หมายเลข\s+/.test(l) && !/^นักเรียน\s+\d+\s*นาย$/.test(l) && !/^จำนวนปืน|^เบิกปืน|^คืนปืน|^คงเหลือ/.test(l));
+      let pick = meaningful[0] || lines[0];
+      if (cat === 'routine') {
+        if (/วิ่งออกกำลังกาย/.test(pick)) pick = 'ออกกำลังกายตอนเช้า';
+        else if (/ตรวจบัญชีพล/.test(pick)) pick = 'ตรวจบัญชีพลช่วงเช้า';
+        else if (/เคารพธงชาติ/.test(pick)) pick = 'แถวยืนตรงเคารพธงชาติ';
+        else if (/อาบน้ำ/.test(pick)) pick = 'อาบน้ำ ทำงานส่วนตัว';
+        else if (/รับประทานอาหาร/.test(pick)) pick = 'รับประทานอาหารที่โรงเลี้ยง';
+        else if (/เข้านอน|โรงนอน/.test(pick)) pick = 'เข้าโรงนอนพักผ่อน';
+      } else if (cat === 'study' && meaningful.length > 1 && /^แบ่ง 3 ชุดฝึก/.test(pick)) {
+        pick = 'แบ่ง 3 ชุดฝึก (ท่าอาวุธ / ท่ามือเปล่า / หมู่แถวชิด)';
+      } else if (cat === 'med' || cat === 'leave' || cat === 'duty') {
+        pick = lines.filter(l => !/^เวลา\s*\d{4}$/.test(l)).slice(0, 2).join(' — ');
+      }
+      return pick.replace(/^[-•]\s*/, '').slice(0, 120);
+    }
+
+    function logDailyReport(cat, text, photoCount = 0) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const log = readDailyLog();
+      const nowMs = Date.now();
+      const dup = log.items.find(it => it.cat === cat && it.text === clean && (nowMs - (it.ts || 0)) < 120000);
+      if (dup) return;
+      log.items.push({
+        id: 'd_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
+        ts: nowMs,
+        time: thaiTime(),
+        cat: cat || 'routine',
+        text: clean.slice(0, 800),
+        bullet: extractDailyBullet(cat, clean),
+        photos: Number(photoCount || 0),
+        excluded: false
+      });
+      if (log.items.length > 200) log.items = log.items.slice(-200);
+      saveDailyLog(log);
+      renderSummary();
+    }
+
+    function collectDailyBullets(log) {
+      const incAll = !!$('sumDailyIncludeAll')?.checked;
+      const seen = new Set();
+      const out = [];
+      (log.items || []).forEach(it => {
+        if (!it.bullet) return;
+        if (!incAll && !DAILY_ACTIVITY_CATS.has(it.cat)) return;
+        if (seen.has(it.bullet)) return;
+        seen.add(it.bullet);
+        out.push({ key: 'item:' + it.id, label: it.bullet, time: it.time || '', checked: !it.excluded, isCustom: false, itemId: it.id });
+      });
+      (log.customBullets || []).forEach((cb, idx) => {
+        if (!cb || !cb.text || seen.has(cb.text)) return;
+        seen.add(cb.text);
+        out.push({ key: 'custom:' + idx, label: cb.text, time: 'เพิ่มเอง', checked: cb.checked !== false, isCustom: true, customIdx: idx });
+      });
+      return out;
+    }
+
+    function buildAutoDailySummaryMessage() {
+      const log = readDailyLog();
+      const rangeStr = ($('sumDailyRange')?.value || '').trim() || '0600 - 1700';
+      const dateStr = formatThaiDateTime(log.date) || thaiShortDate(0);
+      const dailyUnit = String(unitName || DEFAULT_UNIT_NAME).trim();
+      const bullets = collectDailyBullets(log).filter(b => b.checked);
+      const lines = [
+        dailyUnit,
+        'ขอรายงานการปฏิบัติ',
+        `ประจำวันที่ ${dateStr}`,
+        `ตั้งแต่เวลา ${rangeStr} ดังนี้`,
+        ''
+      ];
+      if (bullets.length) {
+        bullets.forEach(b => lines.push(`- ${b.label}`));
+      } else {
+        lines.push('- ออกกำลังกายตอนเช้า');
+        lines.push('- ทำความสะอาดเขตพื้นที่รับผิดชอบ');
+      }
+      if ($('sumDailyWithRc')?.checked && rcData) {
+        const { counts } = rcStats();
+        lines.push('');
+        lines.push(`ยอดกำลังพล: บัญชีพล ${counts.total} นาย • จำหน่าย ${counts.out} นาย • คงเหลือในแถว ${counts.present} นาย`);
+      }
+      lines.push('');
+      lines.push('การปฏิบัติเป็นไปด้วยความเรียบร้อย');
+      return lines.join('\n');
+    }
+
+    function renderSummary() {
+      const log = readDailyLog();
+      const total = log.items.length;
+      if ($('sumTabBadge')) $('sumTabBadge').textContent = total ? String(total) : '';
+      if ($('sumTodayLabel')) $('sumTodayLabel').textContent = `ประจำวันที่ ${formatThaiDateTime(log.date) || thaiShortDate(0)} (รีเซ็ตอัตโนมัติทุกวันใหม่)`;
+
+      const countsByCat = {};
+      log.items.forEach(it => { countsByCat[it.cat] = (countsByCat[it.cat] || 0) + 1; });
+      if ($('sumStatTotal')) $('sumStatTotal').textContent = total;
+      if ($('sumStatMed')) $('sumStatMed').textContent = countsByCat.med || 0;
+      if ($('sumStatLeave')) $('sumStatLeave').textContent = countsByCat.leave || 0;
+      if ($('sumStatDutyRound')) $('sumStatDutyRound').textContent = (countsByCat.duty || 0) + (countsByCat.round || 0);
+
+      const rowsBox = $('summaryRows');
+      if (rowsBox) {
+        rowsBox.replaceChildren();
+        const entries = Object.entries(countsByCat).sort((a, b) => b[1] - a[1]);
+        if (!entries.length) {
+          rowsBox.append(elem('p', 'ยังไม่มีรายงานที่ส่งในวันนี้ — เมื่อกดส่งหรือคัดลอกรายงานในแท็บ ⚡ รายงาน ระบบจะเก็บสถิติและสร้างสรุปให้อัตโนมัติ', 'muted'));
+        } else {
+          const maxN = Math.max(1, ...entries.map(e => e[1]));
+          entries.forEach(([cid, cnt]) => {
+            const catObj = categoryConfig.items.find(c => c.id === cid);
+            const name = catObj ? catObj.name : cid;
+            const row = elem('div', undefined, 'sum-cat-row');
+            const barWrap = elem('div', undefined, 'sum-cat-bar-wrap');
+            const bar = elem('div', undefined, 'sum-cat-bar');
+            bar.style.width = Math.round((cnt / maxN) * 100) + '%';
+            if (catObj?.color) bar.style.background = catObj.color;
+            barWrap.append(bar);
+            row.append(elem('strong', name), barWrap, elem('span', `${cnt} รายการ`));
+            rowsBox.append(row);
+          });
+        }
+      }
+
+      const chkBox = $('sumDailyChecks');
+      if (chkBox) {
+        chkBox.replaceChildren();
+        const bullets = collectDailyBullets(log);
+        if (!bullets.length) {
+          chkBox.append(elem('p', 'ยังไม่มีรายการกิจกรรมวันนี้ — แตะปุ่มลัดด้านล่างเพื่อเพิ่ม หรือส่งรายงานในแท็บ ⚡ รายงาน', 'muted'));
+        } else {
+          bullets.forEach(b => {
+            const item = elem('label', undefined, 'sum-check-item');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = b.checked;
+            cb.onchange = () => {
+              const curLog = readDailyLog();
+              if (b.isCustom) {
+                if (curLog.customBullets[b.customIdx]) curLog.customBullets[b.customIdx].checked = cb.checked;
+              } else {
+                const target = curLog.items.find(x => x.id === b.itemId);
+                if (target) target.excluded = !cb.checked;
+              }
+              saveDailyLog(curLog);
+              if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+            };
+            item.append(cb, elem('span', b.label), elem('small', b.time, 'sum-check-time'));
+            if (b.isCustom) {
+              const del = elem('button', '✕', 'btn-sm');
+              del.type = 'button';
+              del.style.padding = '2px 7px';
+              del.onclick = e => {
+                e.preventDefault();
+                const curLog = readDailyLog();
+                curLog.customBullets.splice(b.customIdx, 1);
+                saveDailyLog(curLog);
+                renderSummary();
+              };
+              item.append(del);
+            }
+            chkBox.append(item);
+          });
+        }
+      }
+
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+    }
+
+    function addCustomDailyBullet(txt) {
+      const clean = String(txt || '').trim().replace(/^[-•]\s*/, '').slice(0, 140);
+      if (!clean) return;
+      const log = readDailyLog();
+      if (!log.customBullets.some(c => c.text === clean)) {
+        log.customBullets.push({ text: clean, checked: true });
+        saveDailyLog(log);
+      }
+      renderSummary();
+    }
+
+    document.querySelectorAll('#sumRangeChips [data-sum-range]').forEach(ch => {
+      ch.onclick = () => {
+        document.querySelectorAll('#sumRangeChips .chip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        if ($('sumDailyRange')) $('sumDailyRange').value = ch.dataset.sumRange;
+        if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+      };
+    });
+    if ($('sumDailyRange')) $('sumDailyRange').addEventListener('input', () => {
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+    });
+    if ($('sumDailyWithRc')) $('sumDailyWithRc').onchange = () => {
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+    };
+    if ($('sumDailyIncludeAll')) $('sumDailyIncludeAll').onchange = renderSummary;
+    if ($('sumAddItemBtn')) $('sumAddItemBtn').onclick = () => {
+      const inp = $('sumAddItemInput');
+      if (!inp || !inp.value.trim()) return toast('กรุณาพิมพ์รายการกิจกรรมก่อน');
+      addCustomDailyBullet(inp.value);
+      inp.value = '';
+    };
+    if ($('sumAddItemInput')) $('sumAddItemInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); $('sumAddItemBtn')?.click(); }
+    });
+    document.querySelectorAll('#sumPresetChips [data-sum-add]').forEach(ch => {
+      ch.onclick = () => addCustomDailyBullet(ch.dataset.sumAdd);
+    });
+    if ($('sumClearTodayBtn')) $('sumClearTodayBtn').onclick = () => {
+      const log = readDailyLog();
+      if (!log.items.length && !log.customBullets.length) return toast('ยังไม่มีรายการของวันนี้');
+      if (!window.confirm('ล้างสถิติและรายการกิจกรรมที่เก็บไว้วันนี้ทั้งหมด? (ไม่กระทบยอดพลและชุดเวร)')) return;
+      saveDailyLog({ date: thaiIsoDate(), items: [], customBullets: [] });
+      renderSummary();
+      toast('🗑️ ล้างรายการสรุปวันนี้แล้ว');
+    };
+    if ($('sumDailyCopyBtn')) $('sumDailyCopyBtn').onclick = async () => {
+      const text = buildAutoDailySummaryMessage();
+      if (!text) return;
+      try { toast(await copyText(text) ? '📋 คัดลอกสรุปรายงานประจำวันแล้ว' : 'คัดลอกไม่สำเร็จ'); }
+      catch (_) { toast('คัดลอกไม่สำเร็จ'); }
+    };
+    if ($('sumDailySendBtn')) $('sumDailySendBtn').onclick = () => {
+      const text = buildAutoDailySummaryMessage();
+      if (!text) return;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
+      openLineWithText(text);
+      toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งสรุปรายงานประจำวัน');
+    };
 
     // Export / Import all unit settings (Unit Config + Duty Roster + Roll Call 3-Platoon Roster) for sharing across phones in the same company.
     if ($('cfgExportBtn')) {
