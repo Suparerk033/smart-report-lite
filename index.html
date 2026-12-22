@@ -1494,7 +1494,8 @@
       font-size: 14px !important;
       padding: 0;
       min-height: 25px;
-      width: 66px;
+      width: auto;
+      min-width: 76px;
     }
 
     .clock-pill input[type="time"]::-webkit-calendar-picker-indicator {
@@ -4242,6 +4243,16 @@
           </div>
         </details>
 
+        <details class="cfg-acc" id="cfgTransferBox">
+          <summary>📦 ส่งออก / นำเข้าการตั้งค่า (แชร์ให้เครื่องอื่น)</summary>
+          <div class="cfg-acc-body">
+            <p style="margin:0;font-size:12.5px;color:var(--muted)">คัดลอกรหัสตั้งค่า (ชื่อกองร้อย + ยอดปืน/ฐานฝึก + ชุดเวร + บัญชีพล 3 หมวด) ส่งเข้า LINE ให้เครื่องอื่นกดวางนำเข้าได้ทันที ไม่ต้องพิมพ์ซ้ำทีละเครื่อง</p>
+            <button type="button" id="cfgExportBtn" class="primary" style="width:100%;min-height:44px">📋 สร้างและคัดลอกรหัสตั้งค่าทั้งหมด</button>
+            <textarea id="cfgTransferText" rows="3" spellcheck="false" placeholder="วางรหัสตั้งค่าที่ได้รับจากเครื่องอื่นที่นี่ แล้วกดปุ่มนำเข้าด้านล่าง..." style="font-size:12.5px !important;font-family:monospace"></textarea>
+            <button type="button" id="cfgImportBtn" class="green" style="width:100%;min-height:44px">📥 นำเข้าการตั้งค่าจากช่องด้านบน</button>
+          </div>
+        </details>
+
         <details class="cfg-acc">
           <summary>📷 ตั้งค่าการส่งรูป & Android</summary>
           <div class="cfg-acc-body">
@@ -4661,12 +4672,15 @@
     }
 
     setInterval(() => {
+      const cur = thaiTime();
       if (autoClockEnabled && document.activeElement !== $('eventTime')) {
-        const cur = thaiTime();
         if ($('eventTime').value !== cur) {
           $('eventTime').value = cur;
           render();
         }
+      }
+      if (typeof rcData !== 'undefined' && rcData && $('rollcall') && !$('rollcall').hidden && $('rcPreview')) {
+        $('rcPreview').textContent = buildRollCallMessage();
       }
     }, 15000);
 
@@ -7398,6 +7412,7 @@
     let rcData = null;
     let rcPaintMode = 'duty';
     let rcFilter = 'all';
+    let rcSearchQuery = '';
     let rcTitle = 'สรุปยอดกำลังพล';
     const RC_DEFAULT_LABELS = { duty: 'เวรโต๊ะ', med: 'มว.แพทย์', leave: 'ลากลับบ้าน', other: 'ฝึกพลแตร/พลธง' };
     const RC_STATIC_CHIPS = {
@@ -7604,7 +7619,7 @@
         pBar.replaceChildren();
         ['1', '2', '3'].forEach(k => {
           const p = byPlatoon[k];
-          pBar.append(elem('span', `หมวด ${k}: อยู่ ${p.present}/${p.total} (จำหน่าย ${p.out})`));
+          if (p.total > 0) pBar.append(elem('span', `หมวด ${k}: อยู่ ${p.present}/${p.total} (จำหน่าย ${p.out})`));
         });
       }
 
@@ -7633,7 +7648,7 @@
         const showPlatoons = rcFilter === 'all' || rcFilter === 'out' ? ['1', '2', '3'] : [rcFilter];
         let drawnAny = false;
         showPlatoons.forEach(k => {
-          const list = (rcData.platoons[k] || []).filter(n => rcFilter !== 'out' || !!rcData.status[n]);
+          const list = (rcData.platoons[k] || []).filter(n => (rcFilter !== 'out' || !!rcData.status[n]) && (!rcSearchQuery || n.includes(rcSearchQuery)));
           if (!list.length) return;
           drawnAny = true;
           const p = byPlatoon[k];
@@ -7656,7 +7671,7 @@
           grid.append(hdr, tg);
         });
         if (!drawnAny) {
-          grid.append(elem('p', rcFilter === 'out' ? '🎉 อยู่ครบทุกคน ยังไม่มีรายการจำหน่าย' : 'ยังไม่มีหมายเลขในหมวดนี้ — ตั้งค่าได้ที่ด้านล่าง', 'muted'));
+          grid.append(elem('p', rcSearchQuery ? `ไม่พบหมายเลขที่ตรงกับ "${rcSearchQuery}"` : rcFilter === 'out' ? '🎉 อยู่ครบทุกคน ยังไม่มีรายการจำหน่าย' : 'ยังไม่มีหมายเลขในหมวดนี้ — ตั้งค่าได้ที่ด้านล่าง', 'muted'));
         }
       }
 
@@ -7763,12 +7778,19 @@
       const n = normalizeToken($('rcQuickNum')?.value || '');
       if (!/^\d{3}$/.test(n)) return toast('กรุณากรอกเลข 3 หลัก (เช่น 218)');
       const lbl = rcPaintMode === 'present' ? '' : ($('rcLabelInput')?.value || RC_DEFAULT_LABELS[rcPaintMode] || '').trim();
-      rcApplyTile(n, rcPaintMode, lbl);
       $('rcQuickNum').value = '';
+      rcSearchQuery = '';
+      rcApplyTile(n, rcPaintMode, lbl);
       toast(`อัปเดตหมายเลข ${n} แล้ว`);
     }
     if ($('rcQuickApplyBtn')) $('rcQuickApplyBtn').onclick = applyQuickRollCall;
     if ($('rcQuickNum')) {
+      $('rcQuickNum').addEventListener('input', () => {
+        const clean = $('rcQuickNum').value.replace(/\D/g, '').slice(0, 3);
+        if ($('rcQuickNum').value !== clean) $('rcQuickNum').value = clean;
+        rcSearchQuery = clean;
+        renderRollCall();
+      });
       $('rcQuickNum').addEventListener('keydown', e => {
         if (e.key === 'Enter') { e.preventDefault(); applyQuickRollCall(); }
       });
@@ -7777,21 +7799,26 @@
     if ($('rcSyncDutyBtn')) {
       $('rcSyncDutyBtn').onclick = () => {
         if (!rcData) return;
+        const roster = rcAllRosterSet();
         const at = thaiTime();
-        let added = 0, skipped = 0;
+        let added = 0, skipped = 0, ignored = 0;
         Object.values(DUTY_TEAMS || {}).forEach(info => {
           const roleLbl = cleanDutyRoleTitle(info.role).replace(/^เจ้าหน้าที่/, '').trim() || 'จนท.';
           const nums = String(info.nums || '').trim() ? String(info.nums).trim().split(/[\s,;]+/).map(normalizeToken) : [];
           nums.filter(x => /^\d{3}$/.test(x)).forEach(n => {
+            if (!roster.has(n)) { ignored++; return; }
             const cur = rcData.status[n];
             if (cur && (cur.cat === 'med' || cur.cat === 'leave')) { skipped++; return; }
             rcData.status[n] = { cat: 'duty', label: roleLbl.slice(0, 40), at };
             added++;
           });
         });
+        if (!added && !skipped) {
+          return toast('ไม่พบเลขชุดเวรที่ตรงกับบัญชีพล 3 หมวด • กรุณาใส่เลขจริงในแท็บ ⚙️ ชุดเวรก่อน');
+        }
         saveLocalRollCall();
         renderRollCall();
-        toast(`🔄 ดึงเลขชุดเวรเข้ายอดจำหน่าย ${added} นาย` + (skipped ? ` (คงสถานะป่วย/ลาเดิม ${skipped} นาย)` : ''));
+        toast(`🔄 ดึงเลขชุดเวรเข้ายอดจำหน่าย ${added} นาย` + (skipped ? ` (คงป่วย/ลา ${skipped} นาย)` : '') + (ignored ? ` • ข้ามเลขตัวอย่าง/นอกบัญชีพล ${ignored}` : ''));
       };
     }
 
@@ -7898,6 +7925,110 @@
         try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
         openLineWithText(text);
         toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งสรุปยอดพล');
+      };
+    }
+
+    // Export / Import all unit settings (Unit Config + Duty Roster + Roll Call 3-Platoon Roster) for sharing across phones in the same company.
+    if ($('cfgExportBtn')) {
+      $('cfgExportBtn').onclick = async () => {
+        const payload = {
+          app: 'SMART_REPORT_LITE',
+          v: 1,
+          unitConfig,
+          staffGroups: readLocalStaff().groups,
+          rollCall: {
+            platoons: rcData ? rcData.platoons : defaultRollCallObj().platoons,
+            autoSync: rcData ? rcData.autoSync !== false : true
+          }
+        };
+        const raw = JSON.stringify(payload);
+        if ($('cfgTransferText')) $('cfgTransferText').value = raw;
+        try {
+          const copied = await copyText(raw);
+          toast(copied ? '📋 คัดลอกรหัสตั้งค่าทั้งหมดแล้ว • ส่งให้เครื่องอื่นวางนำเข้าได้เลย' : 'สร้างรหัสแล้ว • กดคัดลอกข้อความในช่องด้านล่าง');
+        } catch (_) {
+          toast('สร้างรหัสแล้ว • กดคัดลอกข้อความในช่องด้านล่าง');
+        }
+      };
+    }
+
+    if ($('cfgImportBtn')) {
+      $('cfgImportBtn').onclick = () => {
+        const raw = ($('cfgTransferText')?.value || '').trim();
+        if (!raw) return toast('กรุณาวางรหัสตั้งค่าในช่องด้านบนก่อน');
+        let p;
+        try { p = JSON.parse(raw); } catch (_) { return toast('รหัสตั้งค่าไม่ถูกต้อง (กรุณาคัดลอกมาให้ครบทั้งชุด)'); }
+        if (!p || p.app !== 'SMART_REPORT_LITE' || typeof p !== 'object') {
+          return toast('ไม่ใช่รหัสตั้งค่าของ SMART REPORT Lite');
+        }
+        try {
+          if (p.unitConfig && typeof p.unitConfig === 'object') {
+            const u = p.unitConfig;
+            unitConfig = {
+              unitName: String(u.unitName || DEFAULT_UNIT_NAME).trim().slice(0, 80) || DEFAULT_UNIT_NAME,
+              fullCount: Math.max(1, Math.min(999, Number(u.fullCount) || 100)),
+              formCounts: String(u.formCounts || '12 38 39 75 100').trim().slice(0, 120),
+              gunTotal: Math.max(1, Math.min(9999, Number(u.gunTotal) || 188)),
+              gunChips: String(u.gunChips || '28 29 31 59 75 78 79 86 117').trim().slice(0, 120),
+              place1: String(u.place1 || 'บริเวณสนามตะกร้อ').trim().slice(0, 80),
+              place2: String(u.place2 || 'บริเวณหน้ากองร้อย').trim().slice(0, 80),
+              place3: String(u.place3 || 'บริเวณห้องประชุมชั้นสอง').trim().slice(0, 80),
+              clerkNum: normalizeToken(u.clerkNum || '') || '',
+              bkkNum: normalizeToken(u.bkkNum || '') || '',
+              backupNum: normalizeToken(u.backupNum || '') || '',
+              swapRet: normalizeToken(u.swapRet || '') || '',
+              swapBor: normalizeToken(u.swapBor || '') || ''
+            };
+            localStorage.setItem(UNIT_CFG_KEY, JSON.stringify(unitConfig));
+          }
+          if (Array.isArray(p.staffGroups) && p.staffGroups.length && p.staffGroups.length <= 40) {
+            const seenId = new Set(), seenName = new Set();
+            const cleanStaff = p.staffGroups.map((g, idx) => {
+              const id = String(g.id || ('g_' + idx)).trim().slice(0, 40);
+              const name = String(g.name || '').trim().slice(0, 80);
+              const nums = String(g.nums || '').trim() ? String(g.nums).trim().split(/[\s,;]+/).map(normalizeToken) : [];
+              if (!name || seenId.has(id) || seenName.has(name.toLowerCase())) throw Error('รายชื่อชุดเวรในรหัสไม่ถูกต้องหรือซ้ำ');
+              if (nums.length > 100 || nums.some(n => !/^\d{3}$/.test(n)) || new Set(nums).size !== nums.length) throw Error('เลข 3 หลักในชุดเวรไม่ถูกต้อง');
+              seenId.add(id); seenName.add(name.toLowerCase());
+              return { id, name, nums: nums.join(' '), active: g.active !== false };
+            });
+            staffData = { revision: 1, updatedAt: stamp(), groups: cleanStaff, fromStorage: true };
+            writeLocalStaff(staffData);
+            applyDutyRoster(buildDutyRoster(cleanStaff), new Set(cleanStaff.map(g => g.id)));
+            if (!$('staff').hidden) staffDraw();
+          }
+          if (p.rollCall && p.rollCall.platoons && typeof p.rollCall.platoons === 'object') {
+            const seenNum = new Set();
+            const nextP = { '1': [], '2': [], '3': [] };
+            ['1', '2', '3'].forEach(k => {
+              const arr = Array.isArray(p.rollCall.platoons[k]) ? p.rollCall.platoons[k].map(normalizeToken) : [];
+              if (arr.length > 150) throw Error('บัญชีพลหมวด ' + k + ' เกิน 150 นาย');
+              arr.forEach(n => {
+                if (!/^\d{3}$/.test(n)) throw Error('เลขบัญชีพลไม่ถูกต้อง: ' + n);
+                if (seenNum.has(n)) throw Error('พบเลขซ้ำในบัญชีพล: ' + n);
+                seenNum.add(n);
+              });
+              arr.sort();
+              nextP[k] = arr;
+            });
+            const keptStatus = {};
+            if (rcData && rcData.status) {
+              Object.keys(rcData.status).forEach(n => { if (seenNum.has(n)) keptStatus[n] = rcData.status[n]; });
+            }
+            rcData = { updatedAt: stamp(), platoons: nextP, status: keptStatus, autoSync: p.rollCall.autoSync !== false };
+            saveLocalRollCall();
+            fillRollCallConfigInputs();
+          }
+          applyUnitConfigToUI();
+          syncRollCallLabelChips();
+          renderRollCall();
+          render();
+          if ($('cfgTransferText')) $('cfgTransferText').value = '';
+          $('unitConfigModal').hidden = true;
+          toast('✅ นำเข้าชื่อกองร้อย ชุดเวร และบัญชีพลเรียบร้อยแล้ว!');
+        } catch (err) {
+          toast('นำเข้าไม่สำเร็จ: ' + (err.message || err));
+        }
       };
     }
 
