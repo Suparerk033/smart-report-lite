@@ -4088,6 +4088,7 @@
                 <small id="rcStatusInfo" style="color:var(--muted);font-weight:600">บันทึกอัตโนมัติในเครื่องนี้</small>
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" id="rcOpenRosterBtn" class="btn-sm">⚙️ ตั้งยอด มว.1/2/3</button>
                 <button type="button" id="rcSyncDutyBtn" class="btn-sm primary">🔄 ดึงเลขชุดเวร</button>
                 <button type="button" id="rcClearDutyBtn" class="btn-sm">↩️ คืนเฉพาะ จนท.</button>
                 <button type="button" id="rcResetAllBtn" class="btn-sm">✅ อยู่ครบทุกคน</button>
@@ -4165,6 +4166,29 @@
                 <input type="checkbox" id="rcAutoSyncChk" checked style="width:18px;height:18px;min-height:auto">
                 <span>อัปเดตยอดพลอัตโนมัติเมื่อกดส่งรายงาน <strong>เจ้าหน้าที่ / การแพทย์ / การลา</strong></span>
               </label>
+
+              <div class="cfg-box" style="border-color:#93c5fd;background:var(--blue-soft)">
+                <div class="row" style="margin-bottom:6px">
+                  <strong style="color:var(--navy)">⚡ กำหนดจำนวนคนแต่ละหมวด (สูงสุด 150 นาย/หมวด)</strong>
+                  <small id="rcQuickSumLbl" style="color:var(--green-dark);font-weight:700">รวม 100 นาย</small>
+                </div>
+                <div class="grid-3" style="margin-bottom:8px">
+                  <div>
+                    <small style="font-weight:700">หมวด 1 (นาย):</small>
+                    <input id="rcQ1Count" type="number" inputmode="numeric" min="0" max="150" placeholder="34" style="min-height:40px;text-align:center;font-weight:700">
+                  </div>
+                  <div>
+                    <small style="font-weight:700">หมวด 2 (นาย):</small>
+                    <input id="rcQ2Count" type="number" inputmode="numeric" min="0" max="150" placeholder="33" style="min-height:40px;text-align:center;font-weight:700">
+                  </div>
+                  <div>
+                    <small style="font-weight:700">หมวด 3 (นาย):</small>
+                    <input id="rcQ3Count" type="number" inputmode="numeric" min="0" max="150" placeholder="33" style="min-height:40px;text-align:center;font-weight:700">
+                  </div>
+                </div>
+                <button type="button" id="rcQuickSetPlatoonsBtn" class="green" style="width:100%;min-height:42px;font-size:14px">⚡ ตั้งยอด 3 หมวดตามจำนวนนี้ทันที</button>
+                <small style="display:block;margin-top:4px;color:var(--muted)">* หรือปรับช่วงเลข / ลบเลขที่จำหน่ายออกถาวรทีละหมวดด้านล่างแล้วกดบันทึก</small>
+              </div>
 
               <div class="cfg-box">
                 <div class="row" style="margin-bottom:4px"><strong>หมวด 1</strong><small id="rcP1Count" style="color:var(--muted);font-weight:700">0 นาย</small></div>
@@ -4376,8 +4400,30 @@
               </div>
               <div>
                 <label style="font-weight:700;display:block;margin-bottom:3px">2. ยอดนักเรียนเต็มกองร้อย</label>
-                <input id="cfgFullCount" type="number" inputmode="numeric" placeholder="เช่น 100" style="min-height:42px;font-weight:700">
+                <input id="cfgFullCount" type="number" inputmode="numeric" min="1" max="450" placeholder="เช่น 100" style="min-height:42px;font-weight:700">
               </div>
+            </div>
+
+            <div class="cfg-box">
+              <div class="row" style="margin-bottom:6px">
+                <strong style="color:var(--navy)">👥 ยอดกำลังพลแยกตามหมวด (สูงสุด 150 นาย/หมวด)</strong>
+                <small id="cfgPlatoonSumLbl" style="color:var(--green-dark);font-weight:700">รวม 100 นาย</small>
+              </div>
+              <div class="grid-3">
+                <div>
+                  <small style="font-weight:700">หมวด 1 (นาย):</small>
+                  <input id="cfgP1Total" type="number" inputmode="numeric" min="0" max="150" placeholder="34" style="min-height:40px;text-align:center;font-weight:700">
+                </div>
+                <div>
+                  <small style="font-weight:700">หมวด 2 (นาย):</small>
+                  <input id="cfgP2Total" type="number" inputmode="numeric" min="0" max="150" placeholder="33" style="min-height:40px;text-align:center;font-weight:700">
+                </div>
+                <div>
+                  <small style="font-weight:700">หมวด 3 (นาย):</small>
+                  <input id="cfgP3Total" type="number" inputmode="numeric" min="0" max="150" placeholder="33" style="min-height:40px;text-align:center;font-weight:700">
+                </div>
+              </div>
+              <small id="cfgPlatoonPreview" style="display:block;margin-top:5px;color:var(--muted);font-weight:600"></small>
             </div>
 
             <div>
@@ -4627,6 +4673,7 @@
       }
 
       if ($('routineEatCount')) $('routineEatCount').value = unitConfig.fullCount || 100;
+      if ($('formCountInput')) $('formCountInput').value = unitConfig.fullCount || 100;
       if ($('studyCount')) $('studyCount').value = unitConfig.fullCount || 100;
 
       // Dynamic Routine Meal Count Chips (1.5)
@@ -4746,13 +4793,104 @@
       }
     }
 
+    function rcSplitTotalTo3(total) {
+      const t = Math.max(0, Math.min(450, Math.round(Number(total) || 0)));
+      const base = Math.floor(t / 3), rem = t % 3;
+      return [base + (rem > 0 ? 1 : 0), base + (rem > 1 ? 1 : 0), base];
+    }
+
+    function rcBuildPlatoonsFromCounts(n1, n2, n3, existing) {
+      const counts = [n1, n2, n3].map(v => Math.max(0, Math.min(150, Math.round(Number(v) || 0))));
+      const cur = existing || { '1': [], '2': [], '3': [] };
+      const bigMode = counts.some(n => n > 99);
+      const defaultStarts = bigMode ? [1, 201, 401] : [101, 201, 301];
+      const next = { '1': [], '2': [], '3': [] };
+      const used = new Set();
+      const keys = ['1', '2', '3'];
+      const keepMask = keys.map((k, i) => !bigMode && Array.isArray(cur[k]) && cur[k].length === counts[i] && counts[i] > 0);
+      keys.forEach((k, i) => {
+        if (keepMask[i]) {
+          next[k] = cur[k].slice().sort();
+          next[k].forEach(n => used.add(n));
+        }
+      });
+      keys.forEach((k, i) => {
+        if (keepMask[i]) return;
+        const cnt = counts[i];
+        if (cnt === 0) { next[k] = []; return; }
+        let start = defaultStarts[i];
+        if (!bigMode && Array.isArray(cur[k]) && cur[k].length) {
+          const firstNum = parseInt(cur[k][0], 10);
+          if (Number.isInteger(firstNum) && firstNum >= 0 && firstNum + cnt - 1 <= 999) start = firstNum;
+        }
+        let cand = rcRange(start, start + cnt - 1);
+        if (cand.some(n => used.has(n))) {
+          let s = defaultStarts[i];
+          while (s + cnt - 1 <= 999 && rcRange(s, s + cnt - 1).some(n => used.has(n))) s += 100;
+          if (s + cnt - 1 > 999) {
+            s = 1;
+            while (s + cnt - 1 <= 999 && rcRange(s, s + cnt - 1).some(n => used.has(n))) s += 1;
+          }
+          cand = rcRange(s, s + cnt - 1);
+        }
+        next[k] = cand;
+        cand.forEach(n => used.add(n));
+      });
+      return next;
+    }
+
+    function updateCfgPlatoonPreview() {
+      const p1 = Math.max(0, Math.min(150, parseInt($('cfgP1Total')?.value || '0', 10) || 0));
+      const p2 = Math.max(0, Math.min(150, parseInt($('cfgP2Total')?.value || '0', 10) || 0));
+      const p3 = Math.max(0, Math.min(150, parseInt($('cfgP3Total')?.value || '0', 10) || 0));
+      const sum = p1 + p2 + p3;
+      if ($('cfgPlatoonSumLbl')) $('cfgPlatoonSumLbl').textContent = `รวม ${sum} นาย`;
+      const prevEl = $('cfgPlatoonPreview');
+      if (prevEl) {
+        const previewP = rcBuildPlatoonsFromCounts(p1, p2, p3, rcData?.platoons);
+        const parts = ['1', '2', '3'].map(k => {
+          const a = previewP[k];
+          return a.length ? `มว.${k}: ${a[0]}–${a[a.length - 1]} (${a.length})` : `มว.${k}: 0`;
+        });
+        prevEl.textContent = 'ช่วงเลขที่จะสร้าง: ' + parts.join(' • ');
+      }
+    }
+
+    ['cfgP1Total', 'cfgP2Total', 'cfgP3Total'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', () => {
+        const p1 = Math.max(0, Math.min(150, parseInt($('cfgP1Total').value || '0', 10) || 0));
+        const p2 = Math.max(0, Math.min(150, parseInt($('cfgP2Total').value || '0', 10) || 0));
+        const p3 = Math.max(0, Math.min(150, parseInt($('cfgP3Total').value || '0', 10) || 0));
+        if ($('cfgFullCount')) $('cfgFullCount').value = p1 + p2 + p3;
+        updateCfgPlatoonPreview();
+      });
+    });
+
+    if ($('cfgFullCount')) {
+      $('cfgFullCount').addEventListener('input', () => {
+        const tot = Math.max(0, Math.min(450, parseInt($('cfgFullCount').value || '0', 10) || 0));
+        const [p1, p2, p3] = rcSplitTotalTo3(tot);
+        if ($('cfgP1Total')) $('cfgP1Total').value = p1;
+        if ($('cfgP2Total')) $('cfgP2Total').value = p2;
+        if ($('cfgP3Total')) $('cfgP3Total').value = p3;
+        updateCfgPlatoonPreview();
+      });
+    }
+
     function openUnitConfigModal() {
       const curTheme = document.documentElement.getAttribute('data-theme') || 'navy';
       document.querySelectorAll('#themePickerGrid [data-theme-pick]').forEach(b => {
         b.classList.toggle('active', b.dataset.themePick === curTheme);
       });
       $('cfgUnitName').value = unitConfig.unitName || DEFAULT_UNIT_NAME;
-      $('cfgFullCount').value = unitConfig.fullCount || 100;
+      const [p1, p2, p3] = rcData
+        ? ['1', '2', '3'].map(k => (rcData.platoons[k] || []).length)
+        : rcSplitTotalTo3(unitConfig.fullCount || 100);
+      if ($('cfgP1Total')) $('cfgP1Total').value = p1;
+      if ($('cfgP2Total')) $('cfgP2Total').value = p2;
+      if ($('cfgP3Total')) $('cfgP3Total').value = p3;
+      $('cfgFullCount').value = (p1 + p2 + p3) || unitConfig.fullCount || 100;
+      updateCfgPlatoonPreview();
       $('cfgFormCounts').value = unitConfig.formCounts || '12 38 39 75 100';
       $('cfgGunTotal').value = unitConfig.gunTotal || 188;
       $('cfgGunChips').value = unitConfig.gunChips || '28 29 31 59 75 78 79 86 117';
@@ -4780,9 +4918,20 @@
     $('unitConfigModal').onclick = e => { if (e.target === $('unitConfigModal')) $('unitConfigModal').hidden = true; };
 
     $('saveUnitConfigBtn').onclick = () => {
+      const p1 = Math.max(0, Math.min(150, parseInt($('cfgP1Total')?.value || '0', 10) || 0));
+      const p2 = Math.max(0, Math.min(150, parseInt($('cfgP2Total')?.value || '0', 10) || 0));
+      const p3 = Math.max(0, Math.min(150, parseInt($('cfgP3Total')?.value || '0', 10) || 0));
+      const rawFull = parseInt($('cfgFullCount')?.value || '0', 10) || 0;
+      let finalCounts = [p1, p2, p3];
+      if (p1 + p2 + p3 === 0 && rawFull > 0) finalCounts = rcSplitTotalTo3(rawFull);
+      const totalPlatoon = finalCounts[0] + finalCounts[1] + finalCounts[2];
+      if (totalPlatoon < 1 || totalPlatoon > 450) {
+        return toast('กรุณาระบุยอดกำลังพลรวม 1–450 นาย (ไม่เกิน 150 นาย/หมวด)');
+      }
+
       unitConfig = {
         unitName: $('cfgUnitName').value.trim() || DEFAULT_UNIT_NAME,
-        fullCount: Number($('cfgFullCount').value) || 100,
+        fullCount: totalPlatoon,
         formCounts: $('cfgFormCounts').value.trim() || '12 38 39 75 100',
         gunTotal: Number($('cfgGunTotal').value) || 188,
         gunChips: $('cfgGunChips').value.trim() || '28 29 31 59 75 78 79 86 117',
@@ -4799,11 +4948,21 @@
         localStorage.setItem(UNIT_CFG_KEY, JSON.stringify(unitConfig));
       } catch (e) {}
 
+      if (rcData) {
+        const nextP = rcBuildPlatoonsFromCounts(finalCounts[0], finalCounts[1], finalCounts[2], rcData.platoons);
+        const newRoster = new Set([...nextP['1'], ...nextP['2'], ...nextP['3']]);
+        rcData.platoons = nextP;
+        Object.keys(rcData.status || {}).forEach(n => { if (!newRoster.has(n)) delete rcData.status[n]; });
+        saveLocalRollCall();
+        fillRollCallConfigInputs();
+      }
+
       applyUnitConfigToUI();
       render();
       if (typeof renderRollCall === 'function' && rcData) renderRollCall();
+      if (typeof renderSummary === 'function') renderSummary();
       $('unitConfigModal').hidden = true;
-      toast('💾 บันทึกการตั้งค่ากองร้อยในเครื่องนี้แล้ว');
+      toast(`💾 บันทึกตั้งค่าและยอดพล ${totalPlatoon} นาย (มว.1:${finalCounts[0]} • มว.2:${finalCounts[1]} • มว.3:${finalCounts[2]}) แล้ว`);
     };
 
     function splitGroupNameAndPlace(rawName) {
@@ -7806,14 +7965,18 @@
     function fillRollCallConfigInputs() {
       if (!rcData) return;
       if ($('rcAutoSyncChk')) $('rcAutoSyncChk').checked = rcData.autoSync !== false;
+      let sum = 0;
       ['1', '2', '3'].forEach(k => {
         const arr = rcData.platoons[k] || [];
+        sum += arr.length;
         const ta = $('rcP' + k + 'Nums');
         if (ta) ta.value = arr.join(' ');
         if ($('rcP' + k + 'Count')) $('rcP' + k + 'Count').textContent = arr.length + ' นาย';
-        if ($('rcP' + k + 'Start') && arr.length) $('rcP' + k + 'Start').value = arr[0];
-        if ($('rcP' + k + 'End') && arr.length) $('rcP' + k + 'End').value = arr[arr.length - 1];
+        if ($('rcQ' + k + 'Count')) $('rcQ' + k + 'Count').value = arr.length;
+        if ($('rcP' + k + 'Start')) $('rcP' + k + 'Start').value = arr.length ? arr[0] : '';
+        if ($('rcP' + k + 'End')) $('rcP' + k + 'End').value = arr.length ? arr[arr.length - 1] : '';
       });
+      if ($('rcQuickSumLbl')) $('rcQuickSumLbl').textContent = `รวม ${sum} นาย`;
     }
 
     function renderRollCall() {
@@ -8125,6 +8288,49 @@
       }
     });
 
+    if ($('rcOpenRosterBtn')) {
+      $('rcOpenRosterBtn').onclick = () => {
+        const acc = $('rcConfigDetails');
+        if (acc) {
+          acc.open = true;
+          try { acc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) { acc.scrollIntoView(); }
+        }
+        if ($('rcQ1Count')) $('rcQ1Count').focus();
+      };
+    }
+
+    ['rcQ1Count', 'rcQ2Count', 'rcQ3Count'].forEach(id => {
+      if ($(id)) $(id).addEventListener('input', () => {
+        const s = ['rcQ1Count', 'rcQ2Count', 'rcQ3Count'].reduce((a, x) => a + Math.max(0, Math.min(150, parseInt($(x)?.value || '0', 10) || 0)), 0);
+        if ($('rcQuickSumLbl')) $('rcQuickSumLbl').textContent = `รวม ${s} นาย`;
+      });
+    });
+
+    if ($('rcQuickSetPlatoonsBtn')) {
+      $('rcQuickSetPlatoonsBtn').onclick = () => {
+        if (!rcData) return;
+        const n1 = Math.max(0, Math.min(150, parseInt($('rcQ1Count')?.value || '0', 10) || 0));
+        const n2 = Math.max(0, Math.min(150, parseInt($('rcQ2Count')?.value || '0', 10) || 0));
+        const n3 = Math.max(0, Math.min(150, parseInt($('rcQ3Count')?.value || '0', 10) || 0));
+        const total = n1 + n2 + n3;
+        if (total < 1 || total > 450) return toast('ระบุจำนวนคนรวม 1–450 นาย (ไม่เกิน 150 นาย/หมวด)');
+        const nextP = rcBuildPlatoonsFromCounts(n1, n2, n3, rcData.platoons);
+        const newRoster = new Set([...nextP['1'], ...nextP['2'], ...nextP['3']]);
+        rcData.platoons = nextP;
+        Object.keys(rcData.status || {}).forEach(n => { if (!newRoster.has(n)) delete rcData.status[n]; });
+        saveLocalRollCall();
+        unitConfig.fullCount = total;
+        try { localStorage.setItem(UNIT_CFG_KEY, JSON.stringify(unitConfig)); } catch (_) {}
+        applyUnitConfigToUI();
+        fillRollCallConfigInputs();
+        render();
+        renderRollCall();
+        if (typeof renderSummary === 'function') renderSummary();
+        if ($('rcConfigDetails')) $('rcConfigDetails').open = false;
+        toast(`✅ ตั้งยอด 3 หมวดรวม ${total} นาย (มว.1:${n1} • มว.2:${n2} • มว.3:${n3}) แล้ว`);
+      };
+    }
+
     if ($('rcSaveRosterBtn')) {
       $('rcSaveRosterBtn').onclick = () => {
         if (!rcData) return;
@@ -8147,6 +8353,7 @@
           return toast(err.message);
         }
         rcData.platoons = nextP;
+        Object.keys(rcData.status || {}).forEach(n => { if (!seen.has(n)) delete rcData.status[n]; });
         saveLocalRollCall();
         const total = seen.size;
         if (total > 0 && total !== unitConfig.fullCount) {
@@ -8155,7 +8362,9 @@
           applyUnitConfigToUI();
         }
         fillRollCallConfigInputs();
+        render();
         renderRollCall();
+        if (typeof renderSummary === 'function') renderSummary();
         if ($('rcConfigDetails')) $('rcConfigDetails').open = false;
         toast(`💾 บันทึกบัญชีพล 3 หมวดรวม ${total} นายเรียบร้อยแล้ว`);
       };
