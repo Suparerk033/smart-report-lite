@@ -2718,6 +2718,45 @@
     [data-theme="dark"] .rc-duty-pill.on { background: rgba(99, 102, 241, 0.32) !important; border-color: #818cf8 !important; color: #e0e7ff !important; }
     [data-theme="dark"] .rc-duty-pill.on .rc-dp-sub { color: #c7d2fe !important; }
     [data-theme="dark"] .rc-duty-pill.partial { background: rgba(99, 102, 241, 0.18) !important; border-color: #6366f1 !important; color: #e0e7ff !important; }
+    .sum-day-list { display: grid; gap: 8px; margin-top: 8px; }
+    .sum-day-card {
+      display: grid;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .sum-day-card:hover { border-color: #93c5fd; }
+    .sum-day-card.active { background: #eff6ff; border-color: #2563eb; box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12); }
+    .sum-day-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sum-day-date { font-size: 14.5px; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 6px; }
+    .sum-day-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: #dbeafe; color: #1d4ed8; }
+    .sum-day-badges { display: flex; flex-wrap: wrap; gap: 5px; font-size: 12px; font-weight: 600; }
+    .sum-day-badges span { padding: 2px 8px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; }
+    .sum-day-badges span.ok { background: var(--green-soft); color: #065f46; border-color: #6ee7b7; }
+    .sum-day-badges span.med { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    .sum-day-badges span.leave { background: #faf5ff; color: #7e22ce; border-color: #d8b4fe; }
+    .sum-day-acts { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-day-rc-banner {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--blue-soft);
+      border: 1px solid #93c5fd;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+    [data-theme="dark"] .sum-day-card.active { background: rgba(37, 99, 235, 0.22); border-color: #60a5fa; }
+    [data-theme="dark"] .sum-day-date { color: #f1f5f9; }
+    [data-theme="dark"] .sum-day-tag { background: rgba(59, 130, 246, 0.3); color: #bfdbfe; }
+    [data-theme="dark"] .sum-day-badges span.ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #34d399; }
+    [data-theme="dark"] .sum-day-badges span.med { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: #f87171; }
+    [data-theme="dark"] .sum-day-badges span.leave { background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: #c084fc; }
+    [data-theme="dark"] .sum-day-rc-banner { color: #e0f2fe; border-color: #3b82f6; }
   </style>
 </head>
 
@@ -4266,13 +4305,39 @@
         </div>
       </section>
 
-      <!-- DAILY SUMMARY & STATS DASHBOARD (Local today-only log on this device) -->
+      <!-- MULTI-DAY DAILY SUMMARY & STATS DASHBOARD (60-day local archive on this device) -->
       <section id="summary" class="panel" hidden>
         <div class="rc-wrap">
           <div class="card">
             <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
               <div>
-                <h2 style="margin:0;font-size:18px">👥 สรุปยอดกำลังพลปัจจุบัน</h2>
+                <h2 style="margin:0;font-size:18px">📅 สรุปยอดทุกวัน (แยกตามวันที่)</h2>
+                <small id="sumPeriodSub" style="color:var(--muted);font-weight:600">เก็บประวัติย้อนหลังในเครื่องสูงสุด 60 วัน • แตะแต่ละวันเพื่อดูรายละเอียด</small>
+              </div>
+            </div>
+            <div class="chip-bar" id="sumPeriodChips" style="margin-bottom:8px">
+              <button type="button" class="chip active" data-sum-period="all">ทุกวัน</button>
+              <button type="button" class="chip" data-sum-period="7d">7 วันล่าสุด</button>
+              <button type="button" class="chip" data-sum-period="30d">30 วันล่าสุด</button>
+              <button type="button" class="chip" data-sum-period="today">วันนี้</button>
+            </div>
+            <div class="sum-kpi-grid">
+              <div class="sum-kpi"><small>วันที่มีข้อมูล</small><strong id="sumAllDaysCnt">0</strong></div>
+              <div class="sum-kpi"><small>รายงานสะสม</small><strong id="sumAllReportsCnt">0</strong></div>
+              <div class="sum-kpi med"><small>การแพทย์สะสม</small><strong id="sumAllMedCnt">0</strong></div>
+              <div class="sum-kpi leave"><small>การลาสะสม</small><strong id="sumAllLeaveCnt">0</strong></div>
+            </div>
+            <div class="grid-2" style="margin-bottom:4px">
+              <button type="button" id="sumCopyMultiBtn" style="min-height:42px;font-size:13.5px">📋 คัดลอกสรุปรวมช่วงนี้</button>
+              <button type="button" id="sumExportCsvBtn" class="primary" style="min-height:42px;font-size:13.5px">📥 ส่งออก CSV ทุกวัน</button>
+            </div>
+            <div id="sumDayList" class="sum-day-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
+              <div>
+                <h2 style="margin:0;font-size:18px">👥 สรุปยอดกำลังพลปัจจุบัน (สด)</h2>
                 <small id="sumRcSub" style="color:var(--muted);font-weight:600">อัปเดตสดจากหน้ายอดพล</small>
               </div>
               <button type="button" id="sumGoRcBtn" class="btn-sm primary">✏️ เช็ค/แก้ไขยอดพล</button>
@@ -4295,16 +4360,21 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="row" style="align-items:center;gap:8px;margin-bottom:4px">
+          <div class="card" id="sumDetailCard">
+            <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
               <div>
-                <h2 style="margin:0;font-size:18px">📊 สถิติรายงานวันนี้</h2>
-                <small id="sumTodayLabel" style="color:var(--muted);font-weight:600">ประจำวันนี้ (รีเซ็ตอัตโนมัติทุกวันใหม่)</small>
+                <h2 style="margin:0;font-size:18px">📊 รายละเอียดประจำวันที่เลือก</h2>
+                <small id="sumTodayLabel" style="color:var(--muted);font-weight:600">ประจำวันนี้</small>
               </div>
-              <button type="button" id="sumClearTodayBtn" class="btn-sm">🗑️ ล้างรายการวันนี้</button>
+              <button type="button" id="sumClearTodayBtn" class="btn-sm">🗑️ ล้างเฉพาะวันนั้น</button>
             </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap">
+              <input id="summaryDate" type="date" style="flex:1;min-width:150px;min-height:40px">
+              <button type="button" id="sumJumpTodayBtn" class="btn-sm primary" style="min-height:40px;white-space:nowrap">วันนี้</button>
+            </div>
+            <div id="sumDayRcBanner" class="sum-day-rc-banner" hidden></div>
             <div class="sum-kpi-grid">
-              <div class="sum-kpi"><small>รายงานวันนี้</small><strong id="sumStatTotal">0</strong></div>
+              <div class="sum-kpi"><small>รายงานวันนั้น</small><strong id="sumStatTotal">0</strong></div>
               <div class="sum-kpi med"><small>การแพทย์/ป่วย</small><strong id="sumStatMed">0</strong></div>
               <div class="sum-kpi leave"><small>การลา</small><strong id="sumStatLeave">0</strong></div>
               <div class="sum-kpi duty"><small>จนท./รอบ-น้ำ</small><strong id="sumStatDutyRound">0</strong></div>
@@ -4316,7 +4386,7 @@
             <div class="row" style="align-items:center;gap:8px;margin-bottom:6px">
               <div>
                 <h2 style="margin:0;font-size:18px">📋 สรุปรายงานการปฏิบัติประจำวันอัตโนมัติ</h2>
-                <small style="color:var(--muted);font-weight:600">รวบรวมกิจกรรมที่ส่งตลอดวันเป็นแบบ 0600 - 1700 พร้อมส่ง LINE</small>
+                <small id="sumDailyDaySub" style="color:var(--muted);font-weight:600">รวบรวมกิจกรรมของวันที่เลือกเป็นแบบ 0600 - 1700 พร้อมส่ง LINE</small>
               </div>
             </div>
             <div class="chip-bar" id="sumRangeChips" style="margin-bottom:6px">
@@ -4330,7 +4400,7 @@
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyWithRc" style="width:17px;height:17px;min-height:auto"><span>แนบสรุปยอดกำลังพลท้ายรายงาน</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyIncludeAll" style="width:17px;height:17px;min-height:auto"><span>รวมรายการ จนท./แพทย์/ลา/ธงสี ด้วย</span></label>
             </div>
-            <div class="topic-title" style="margin-bottom:4px">รายการกิจกรรมที่ระบบเก็บให้วันนี้ (ติ๊กเลือก/เอาออกได้)</div>
+            <div class="topic-title" style="margin-bottom:4px">รายการกิจกรรมที่ระบบเก็บให้ (ติ๊กเลือก/เอาออกได้)</div>
             <div id="sumDailyChecks" class="sum-check-list"></div>
             <div style="display:flex;gap:6px;margin:8px 0 6px">
               <input id="sumAddItemInput" maxlength="140" placeholder="เพิ่มรายการกิจกรรมเอง (เช่น ทดสอบภาคทฤษฎี)..." style="min-height:40px;flex:1">
@@ -7875,6 +7945,7 @@
       if (!rcData) return;
       rcData.updatedAt = stamp();
       try { localStorage.setItem(ROLLCALL_KEY, JSON.stringify(rcData)); } catch (_) {}
+      if (typeof syncTodayRcSnapshot === 'function') syncTodayRcSnapshot();
     }
 
     function rcAllRosterSet() {
@@ -8510,33 +8581,99 @@
     if ($('sumGoRcBtn')) $('sumGoRcBtn').onclick = () => tab('rollcall');
 
     // =========================================================================
-    // DAILY STATS & AUTO END-OF-DAY SUMMARY (0600 - 1700) — Local Today-Only
+    // MULTI-DAY DAILY SUMMARY & STATS (60-Day Local Archive on This Device)
     // =========================================================================
     const DAILY_ACTIVITY_CATS = new Set(['routine', 'formation', 'study', 'gun', 'parcel', 'inspect', 'welfare', 'incident']);
+    let sumPeriod = 'all';
+    let selectedSummaryDay = '';
 
-    function thaiIsoDate() {
-      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    function thaiIsoDate(offsetDays = 0) {
+      const d = new Date(Date.now() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
       const g = t => (parts.find(p => p.type === t) || {}).value || '';
       return `${g('year')}-${g('month')}-${g('day')}`;
     }
 
-    function readDailyLog() {
-      const today = thaiIsoDate();
+    function readDailyArchive() {
       try {
         const raw = JSON.parse(localStorage.getItem(DAILY_LOG_KEY) || 'null');
-        if (raw && raw.date === today && Array.isArray(raw.items)) {
+        if (raw && raw.days && typeof raw.days === 'object') {
+          return { v: 2, days: raw.days };
+        }
+        // Migrate v1 single-day format seamlessly
+        if (raw && typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) && Array.isArray(raw.items)) {
           return {
-            date: today,
-            items: raw.items,
-            customBullets: Array.isArray(raw.customBullets) ? raw.customBullets : []
+            v: 2,
+            days: {
+              [raw.date]: {
+                items: raw.items,
+                customBullets: Array.isArray(raw.customBullets) ? raw.customBullets : [],
+                rcSnap: raw.rcSnap || null
+              }
+            }
           };
         }
       } catch (_) {}
-      return { date: today, items: [], customBullets: [] };
+      return { v: 2, days: {} };
+    }
+
+    function saveDailyArchive(arc) {
+      const keys = Object.keys(arc.days || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+      const kept = keys.slice(-60);
+      const pruned = {};
+      kept.forEach(k => { pruned[k] = arc.days[k]; });
+      try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify({ v: 2, days: pruned })); } catch (_) {}
+    }
+
+    function ensureDayEntry(arc, day) {
+      if (!arc.days[day] || typeof arc.days[day] !== 'object') {
+        arc.days[day] = { items: [], customBullets: [], rcSnap: null };
+      }
+      if (!Array.isArray(arc.days[day].items)) arc.days[day].items = [];
+      if (!Array.isArray(arc.days[day].customBullets)) arc.days[day].customBullets = [];
+      return arc.days[day];
+    }
+
+    function readDailyLog(day) {
+      const d = (day && /^\d{4}-\d{2}-\d{2}$/.test(day)) ? day : (selectedSummaryDay || thaiIsoDate());
+      const arc = readDailyArchive();
+      const entry = arc.days[d];
+      return {
+        date: d,
+        items: Array.isArray(entry?.items) ? entry.items : [],
+        customBullets: Array.isArray(entry?.customBullets) ? entry.customBullets : [],
+        rcSnap: entry?.rcSnap || null
+      };
     }
 
     function saveDailyLog(log) {
-      try { localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(log)); } catch (_) {}
+      if (!log || !/^\d{4}-\d{2}-\d{2}$/.test(log.date)) return;
+      const arc = readDailyArchive();
+      arc.days[log.date] = {
+        items: Array.isArray(log.items) ? log.items : [],
+        customBullets: Array.isArray(log.customBullets) ? log.customBullets : [],
+        rcSnap: log.rcSnap || (arc.days[log.date]?.rcSnap || null)
+      };
+      saveDailyArchive(arc);
+    }
+
+    function syncTodayRcSnapshot() {
+      if (!rcData) return;
+      const today = thaiIsoDate();
+      const { counts } = rcStats();
+      const arc = readDailyArchive();
+      const entry = ensureDayEntry(arc, today);
+      entry.rcSnap = {
+        total: counts.total,
+        present: counts.present,
+        out: counts.out,
+        duty: counts.duty,
+        med: counts.med,
+        leave: counts.leave,
+        other: counts.other,
+        at: thaiTime()
+      };
+      saveDailyArchive(arc);
     }
 
     function extractDailyBullet(cat, text) {
@@ -8569,11 +8706,13 @@
     function logDailyReport(cat, text, photoCount = 0) {
       const clean = String(text || '').trim();
       if (!clean) return;
-      const log = readDailyLog();
+      const today = thaiIsoDate();
+      const arc = readDailyArchive();
+      const entry = ensureDayEntry(arc, today);
       const nowMs = Date.now();
-      const dup = log.items.find(it => it.cat === cat && it.text === clean && (nowMs - (it.ts || 0)) < 120000);
+      const dup = entry.items.find(it => it.cat === cat && it.text === clean && (nowMs - (it.ts || 0)) < 120000);
       if (dup) return;
-      log.items.push({
+      entry.items.push({
         id: 'd_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
         ts: nowMs,
         time: thaiTime(),
@@ -8583,8 +8722,12 @@
         photos: Number(photoCount || 0),
         excluded: false
       });
-      if (log.items.length > 200) log.items = log.items.slice(-200);
-      saveDailyLog(log);
+      if (entry.items.length > 200) entry.items = entry.items.slice(-200);
+      if (rcData) {
+        const { counts } = rcStats();
+        entry.rcSnap = { total: counts.total, present: counts.present, out: counts.out, duty: counts.duty, med: counts.med, leave: counts.leave, other: counts.other, at: thaiTime() };
+      }
+      saveDailyArchive(arc);
       renderSummary();
     }
 
@@ -8607,10 +8750,11 @@
       return out;
     }
 
-    function buildAutoDailySummaryMessage() {
-      const log = readDailyLog();
+    function buildAutoDailySummaryMessage(forDay) {
+      const day = (forDay && /^\d{4}-\d{2}-\d{2}$/.test(forDay)) ? forDay : (selectedSummaryDay || thaiIsoDate());
+      const log = readDailyLog(day);
       const rangeStr = ($('sumDailyRange')?.value || '').trim() || '0600 - 1700';
-      const dateStr = formatThaiDateTime(log.date) || thaiShortDate(0);
+      const dateStr = formatThaiDateTime(day) || thaiShortDate(0);
       const dailyUnit = String(unitName || DEFAULT_UNIT_NAME).trim();
       const bullets = collectDailyBullets(log).filter(b => b.checked);
       const lines = [
@@ -8626,35 +8770,181 @@
         lines.push('- ออกกำลังกายตอนเช้า');
         lines.push('- ทำความสะอาดเขตพื้นที่รับผิดชอบ');
       }
-      if ($('sumDailyWithRc')?.checked && rcData) {
-        const { counts } = rcStats();
-        lines.push('');
-        lines.push(`ยอดกำลังพล: บัญชีพล ${counts.total} นาย • จำหน่าย ${counts.out} นาย • คงเหลือในแถว ${counts.present} นาย`);
+      if ($('sumDailyWithRc')?.checked) {
+        const snap = day === thaiIsoDate() && rcData ? rcStats().counts : log.rcSnap;
+        if (snap && snap.total > 0) {
+          lines.push('');
+          lines.push(`ยอดกำลังพล: บัญชีพล ${snap.total} นาย • จำหน่าย ${snap.out} นาย • คงเหลือในแถว ${snap.present} นาย`);
+        }
       }
       lines.push('');
       lines.push('การปฏิบัติเป็นไปด้วยความเรียบร้อย');
       return lines.join('\n');
     }
 
-    function renderSummary() {
-      const log = readDailyLog();
-      const total = log.items.length;
-      if ($('sumTabBadge')) $('sumTabBadge').textContent = total ? String(total) : '';
-      if ($('sumTodayLabel')) $('sumTodayLabel').textContent = `ประจำวันที่ ${formatThaiDateTime(log.date) || thaiShortDate(0)} (รีเซ็ตอัตโนมัติทุกวันใหม่)`;
+    function getFilteredSummaryDays(arc) {
+      const today = thaiIsoDate();
+      const set = new Set(Object.keys(arc.days || {}).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)));
+      set.add(today);
+      if (selectedSummaryDay && /^\d{4}-\d{2}-\d{2}$/.test(selectedSummaryDay)) set.add(selectedSummaryDay);
+      let days = [...set].sort().reverse();
+      if (sumPeriod === 'today') days = days.filter(d => d === today);
+      else if (sumPeriod === '7d') { const minD = thaiIsoDate(-6); days = days.filter(d => d >= minD); }
+      else if (sumPeriod === '30d') { const minD = thaiIsoDate(-29); days = days.filter(d => d >= minD); }
+      return days;
+    }
 
+    function daySummaryStatsLite(day, entry, today) {
+      const items = Array.isArray(entry?.items) ? entry.items : [];
       const countsByCat = {};
-      log.items.forEach(it => { countsByCat[it.cat] = (countsByCat[it.cat] || 0) + 1; });
-      if ($('sumStatTotal')) $('sumStatTotal').textContent = total;
-      if ($('sumStatMed')) $('sumStatMed').textContent = countsByCat.med || 0;
-      if ($('sumStatLeave')) $('sumStatLeave').textContent = countsByCat.leave || 0;
-      if ($('sumStatDutyRound')) $('sumStatDutyRound').textContent = (countsByCat.duty || 0) + (countsByCat.round || 0);
+      items.forEach(it => { countsByCat[it.cat] = (countsByCat[it.cat] || 0) + 1; });
+      const snap = (day === today && rcData) ? rcStats().counts : (entry?.rcSnap || null);
+      const bullets = collectDailyBullets({ date: day, items, customBullets: entry?.customBullets || [] }).filter(b => b.checked).map(b => b.label);
+      return {
+        day,
+        total: items.length,
+        med: countsByCat.med || 0,
+        leave: countsByCat.leave || 0,
+        dutyRound: (countsByCat.duty || 0) + (countsByCat.round || 0),
+        countsByCat,
+        snap,
+        bullets
+      };
+    }
+
+    function buildMultiDaySummaryText() {
+      const today = thaiIsoDate();
+      const arc = readDailyArchive();
+      const days = getFilteredSummaryDays(arc);
+      const periodLbl = sumPeriod === 'today' ? 'วันนี้' : sumPeriod === '7d' ? '7 วันล่าสุด' : sumPeriod === '30d' ? '30 วันล่าสุด' : `ทั้งหมด ${days.length} วัน`;
+      const lines = [`สรุปยอดประจำวัน ${unitName || DEFAULT_UNIT_NAME} (${periodLbl})`];
+      let sumRep = 0, sumMed = 0, sumLeave = 0;
+      days.forEach(d => {
+        const st = daySummaryStatsLite(d, arc.days[d], today);
+        sumRep += st.total; sumMed += st.med; sumLeave += st.leave;
+        const rcTxt = st.snap && st.snap.total > 0
+          ? `พล ${st.snap.present}/${st.snap.total} (จำหน่าย ${st.snap.out}${st.snap.out ? `: จนท.${st.snap.duty} แพทย์${st.snap.med} ลา${st.snap.leave}` : ''})`
+          : 'พล -';
+        lines.push(`• ${formatThaiDateTime(d) || d} | ${rcTxt} | รายงาน ${st.total} (แพทย์ ${st.med}, ลา ${st.leave})`);
+      });
+      lines.push(`รวมช่วงนี้: ${days.length} วัน • รายงาน ${sumRep} รายการ • แพทย์ ${sumMed} • ลา ${sumLeave}`);
+      return lines.join('\n');
+    }
+
+    function csvCellSafe(v) {
+      const s = String(v == null ? '' : v);
+      const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+      return '"' + guarded.replace(/"/g, '""') + '"';
+    }
+
+    function exportMultiDayCsv() {
+      const today = thaiIsoDate();
+      const arc = readDailyArchive();
+      const days = getFilteredSummaryDays(arc);
+      const header = ['วันที่', 'วันที่(ไทย)', 'ยอดบัญชีพล', 'อยู่ในแถว', 'จำหน่าย', 'จนท.', 'แพทย์(ยอดพล)', 'ลา(ยอดพล)', 'อื่นๆ(ยอดพล)', 'รายงานทั้งหมด', 'รายงานแพทย์', 'รายงานลา', 'รายงานจนท./รอบ', 'สรุปกิจกรรม'];
+      const rows = days.map(d => {
+        const st = daySummaryStatsLite(d, arc.days[d], today);
+        const s = st.snap || {};
+        return [
+          d, formatThaiDateTime(d) || d,
+          s.total ?? '', s.present ?? '', s.out ?? '', s.duty ?? '', s.med ?? '', s.leave ?? '', s.other ?? '',
+          st.total, st.med, st.leave, st.dutyRound, st.bullets.join(' / ')
+        ].map(csvCellSafe).join(',');
+      });
+      download(new Blob(['\ufeff' + [header.map(csvCellSafe).join(','), ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }), `SMART_REPORT_Summary_${today}.csv`);
+      toast(`📥 ส่งออกไฟล์สรุป ${days.length} วันแล้ว`);
+    }
+
+    function renderSummary() {
+      const today = thaiIsoDate();
+      if (!selectedSummaryDay || !/^\d{4}-\d{2}-\d{2}$/.test(selectedSummaryDay)) selectedSummaryDay = today;
+      if ($('summaryDate') && $('summaryDate').value !== selectedSummaryDay) $('summaryDate').value = selectedSummaryDay;
+
+      const arc = readDailyArchive();
+      const todayTotal = (arc.days[today]?.items || []).length;
+      if ($('sumTabBadge')) $('sumTabBadge').textContent = todayTotal ? String(todayTotal) : '';
+
+      const days = getFilteredSummaryDays(arc);
+      let allRep = 0, allMed = 0, allLeave = 0, activeDays = 0;
+      const dayList = $('sumDayList');
+      if (dayList) dayList.replaceChildren();
+
+      days.forEach(d => {
+        const st = daySummaryStatsLite(d, arc.days[d], today);
+        allRep += st.total; allMed += st.med; allLeave += st.leave;
+        if (st.total > 0 || (st.snap && st.snap.out > 0)) activeDays++;
+        if (!dayList) return;
+
+        const card = elem('div', undefined, 'sum-day-card' + (d === selectedSummaryDay ? ' active' : ''));
+        card.dataset.sumDay = d;
+        const top = elem('div', undefined, 'sum-day-top');
+        const dateEl = elem('div', undefined, 'sum-day-date');
+        dateEl.append(elem('span', formatThaiDateTime(d) || d));
+        if (d === today) dateEl.append(elem('span', 'วันนี้', 'sum-day-tag'));
+        const quickCopy = elem('button', '📋 คัดลอก', 'btn-sm');
+        quickCopy.type = 'button';
+        quickCopy.onclick = async e => {
+          e.stopPropagation();
+          try { toast(await copyText(buildAutoDailySummaryMessage(d)) ? `📋 คัดลอกสรุปวันที่ ${formatThaiDateTime(d)} แล้ว` : 'คัดลอกไม่สำเร็จ'); }
+          catch (_) { toast('คัดลอกไม่สำเร็จ'); }
+        };
+        top.append(dateEl, quickCopy);
+
+        const badges = elem('div', undefined, 'sum-day-badges');
+        if (st.snap && st.snap.total > 0) {
+          badges.append(elem('span', `👥 อยู่ ${st.snap.present}/${st.snap.total}` + (st.snap.out ? ` (จำหน่าย ${st.snap.out})` : ' (ครบ)'), 'ok'));
+        }
+        badges.append(elem('span', `📝 ${st.total} รายการ`));
+        if (st.med > 0) badges.append(elem('span', `🔴 แพทย์ ${st.med}`, 'med'));
+        if (st.leave > 0) badges.append(elem('span', `🟣 ลา ${st.leave}`, 'leave'));
+        if (st.dutyRound > 0) badges.append(elem('span', `🔵 จนท./รอบ ${st.dutyRound}`));
+
+        card.append(top, badges);
+        if (st.bullets.length) {
+          card.append(elem('div', st.bullets.slice(0, 3).join(' • ') + (st.bullets.length > 3 ? ` (+${st.bullets.length - 3})` : ''), 'sum-day-acts'));
+        }
+        card.onclick = () => {
+          selectedSummaryDay = d;
+          if ($('summaryDate')) $('summaryDate').value = d;
+          renderSummary();
+        };
+        dayList.append(card);
+      });
+
+      if ($('sumAllDaysCnt')) $('sumAllDaysCnt').textContent = days.length;
+      if ($('sumAllReportsCnt')) $('sumAllReportsCnt').textContent = allRep;
+      if ($('sumAllMedCnt')) $('sumAllMedCnt').textContent = allMed;
+      if ($('sumAllLeaveCnt')) $('sumAllLeaveCnt').textContent = allLeave;
+      if ($('sumPeriodSub')) $('sumPeriodSub').textContent = `แสดง ${days.length} วัน (มีข้อมูล ${activeDays} วัน) • แตะแต่ละวันเพื่อดูรายละเอียดและสร้างสรุป`;
+
+      const log = readDailyLog(selectedSummaryDay);
+      const stSel = daySummaryStatsLite(selectedSummaryDay, arc.days[selectedSummaryDay], today);
+      const thaiSel = formatThaiDateTime(selectedSummaryDay) || selectedSummaryDay;
+      if ($('sumTodayLabel')) $('sumTodayLabel').textContent = `ประจำวันที่ ${thaiSel}` + (selectedSummaryDay === today ? ' (วันนี้)' : '');
+      if ($('sumDailyDaySub')) $('sumDailyDaySub').textContent = `สรุปรายงานประจำวันที่ ${thaiSel} • แตะวันด้านบนเพื่อสลับดูวันอื่นได้`;
+
+      const rcBanner = $('sumDayRcBanner');
+      if (rcBanner) {
+        if (stSel.snap && stSel.snap.total > 0) {
+          rcBanner.hidden = false;
+          rcBanner.textContent = `👥 ยอดกำลังพลวันที่ ${thaiSel}: บัญชีพล ${stSel.snap.total} • อยู่แถว ${stSel.snap.present} • จำหน่าย ${stSel.snap.out}` +
+            (stSel.snap.out ? ` (จนท. ${stSel.snap.duty} • แพทย์ ${stSel.snap.med} • ลา ${stSel.snap.leave} • อื่น ๆ ${stSel.snap.other})` : ' (อยู่ครบ)');
+        } else {
+          rcBanner.hidden = true;
+        }
+      }
+
+      if ($('sumStatTotal')) $('sumStatTotal').textContent = stSel.total;
+      if ($('sumStatMed')) $('sumStatMed').textContent = stSel.med;
+      if ($('sumStatLeave')) $('sumStatLeave').textContent = stSel.leave;
+      if ($('sumStatDutyRound')) $('sumStatDutyRound').textContent = stSel.dutyRound;
 
       const rowsBox = $('summaryRows');
       if (rowsBox) {
         rowsBox.replaceChildren();
-        const entries = Object.entries(countsByCat).sort((a, b) => b[1] - a[1]);
+        const entries = Object.entries(stSel.countsByCat).sort((a, b) => b[1] - a[1]);
         if (!entries.length) {
-          rowsBox.append(elem('p', 'ยังไม่มีรายงานที่ส่งในวันนี้ — เมื่อกดส่งหรือคัดลอกรายงานในแท็บ ⚡ รายงาน ระบบจะเก็บสถิติและสร้างสรุปให้อัตโนมัติ', 'muted'));
+          rowsBox.append(elem('p', `ยังไม่มีรายงานที่บันทึกในวันที่ ${thaiSel} — เมื่อกดส่งหรือคัดลอกรายงานในแท็บ ⚡ รายงาน ระบบจะเก็บสถิติแยกวันให้อัตโนมัติ`, 'muted'));
         } else {
           const maxN = Math.max(1, ...entries.map(e => e[1]));
           entries.forEach(([cid, cnt]) => {
@@ -8677,7 +8967,7 @@
         chkBox.replaceChildren();
         const bullets = collectDailyBullets(log);
         if (!bullets.length) {
-          chkBox.append(elem('p', 'ยังไม่มีรายการกิจกรรมวันนี้ — แตะปุ่มลัดด้านล่างเพื่อเพิ่ม หรือส่งรายงานในแท็บ ⚡ รายงาน', 'muted'));
+          chkBox.append(elem('p', `ยังไม่มีรายการกิจกรรมในวันที่ ${thaiSel} — แตะปุ่มลัดด้านล่างเพื่อเพิ่ม หรือส่งรายงานในแท็บ ⚡ รายงาน`, 'muted'));
         } else {
           bullets.forEach(b => {
             const item = elem('label', undefined, 'sum-check-item');
@@ -8685,7 +8975,7 @@
             cb.type = 'checkbox';
             cb.checked = b.checked;
             cb.onchange = () => {
-              const curLog = readDailyLog();
+              const curLog = readDailyLog(selectedSummaryDay);
               if (b.isCustom) {
                 if (curLog.customBullets[b.customIdx]) curLog.customBullets[b.customIdx].checked = cb.checked;
               } else {
@@ -8693,7 +8983,7 @@
                 if (target) target.excluded = !cb.checked;
               }
               saveDailyLog(curLog);
-              if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+              if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
             };
             item.append(cb, elem('span', b.label), elem('small', b.time, 'sum-check-time'));
             if (b.isCustom) {
@@ -8702,7 +8992,7 @@
               del.style.padding = '2px 7px';
               del.onclick = e => {
                 e.preventDefault();
-                const curLog = readDailyLog();
+                const curLog = readDailyLog(selectedSummaryDay);
                 curLog.customBullets.splice(b.customIdx, 1);
                 saveDailyLog(curLog);
                 renderSummary();
@@ -8714,13 +9004,13 @@
         }
       }
 
-      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
     }
 
     function addCustomDailyBullet(txt) {
       const clean = String(txt || '').trim().replace(/^[-•]\s*/, '').slice(0, 140);
       if (!clean) return;
-      const log = readDailyLog();
+      const log = readDailyLog(selectedSummaryDay || thaiIsoDate());
       if (!log.customBullets.some(c => c.text === clean)) {
         log.customBullets.push({ text: clean, checked: true });
         saveDailyLog(log);
@@ -8728,19 +9018,43 @@
       renderSummary();
     }
 
+    document.querySelectorAll('#sumPeriodChips [data-sum-period]').forEach(ch => {
+      ch.onclick = () => {
+        sumPeriod = ch.dataset.sumPeriod || 'all';
+        document.querySelectorAll('#sumPeriodChips .chip').forEach(x => x.classList.toggle('active', x === ch));
+        renderSummary();
+      };
+    });
+    if ($('summaryDate')) $('summaryDate').onchange = () => {
+      if ($('summaryDate').value) {
+        selectedSummaryDay = $('summaryDate').value;
+        renderSummary();
+      }
+    };
+    if ($('sumJumpTodayBtn')) $('sumJumpTodayBtn').onclick = () => {
+      selectedSummaryDay = thaiIsoDate();
+      if ($('summaryDate')) $('summaryDate').value = selectedSummaryDay;
+      renderSummary();
+    };
+    if ($('sumCopyMultiBtn')) $('sumCopyMultiBtn').onclick = async () => {
+      try { toast(await copyText(buildMultiDaySummaryText()) ? '📋 คัดลอกสรุปรวมช่วงนี้แล้ว' : 'คัดลอกไม่สำเร็จ'); }
+      catch (_) { toast('คัดลอกไม่สำเร็จ'); }
+    };
+    if ($('sumExportCsvBtn')) $('sumExportCsvBtn').onclick = exportMultiDayCsv;
+
     document.querySelectorAll('#sumRangeChips [data-sum-range]').forEach(ch => {
       ch.onclick = () => {
         document.querySelectorAll('#sumRangeChips .chip').forEach(x => x.classList.remove('active'));
         ch.classList.add('active');
         if ($('sumDailyRange')) $('sumDailyRange').value = ch.dataset.sumRange;
-        if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+        if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
       };
     });
     if ($('sumDailyRange')) $('sumDailyRange').addEventListener('input', () => {
-      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
     });
     if ($('sumDailyWithRc')) $('sumDailyWithRc').onchange = () => {
-      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage();
+      if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
     };
     if ($('sumDailyIncludeAll')) $('sumDailyIncludeAll').onchange = renderSummary;
     if ($('sumAddItemBtn')) $('sumAddItemBtn').onclick = () => {
@@ -8756,21 +9070,22 @@
       ch.onclick = () => addCustomDailyBullet(ch.dataset.sumAdd);
     });
     if ($('sumClearTodayBtn')) $('sumClearTodayBtn').onclick = () => {
-      const log = readDailyLog();
-      if (!log.items.length && !log.customBullets.length) return toast('ยังไม่มีรายการของวันนี้');
-      if (!window.confirm('ล้างสถิติและรายการกิจกรรมที่เก็บไว้วันนี้ทั้งหมด? (ไม่กระทบยอดพลและชุดเวร)')) return;
-      saveDailyLog({ date: thaiIsoDate(), items: [], customBullets: [] });
+      const day = selectedSummaryDay || thaiIsoDate();
+      const log = readDailyLog(day);
+      if (!log.items.length && !log.customBullets.length) return toast('ยังไม่มีรายการของวันที่เลือก');
+      if (!window.confirm(`ล้างสถิติและรายการกิจกรรมของวันที่ ${formatThaiDateTime(day) || day}? (ไม่กระทบวันอื่น ยอดพล และชุดเวร)`)) return;
+      saveDailyLog({ date: day, items: [], customBullets: [], rcSnap: log.rcSnap });
       renderSummary();
-      toast('🗑️ ล้างรายการสรุปวันนี้แล้ว');
+      toast(`🗑️ ล้างรายการวันที่ ${formatThaiDateTime(day) || day} แล้ว`);
     };
     if ($('sumDailyCopyBtn')) $('sumDailyCopyBtn').onclick = async () => {
-      const text = buildAutoDailySummaryMessage();
+      const text = buildAutoDailySummaryMessage(selectedSummaryDay);
       if (!text) return;
       try { toast(await copyText(text) ? '📋 คัดลอกสรุปรายงานประจำวันแล้ว' : 'คัดลอกไม่สำเร็จ'); }
       catch (_) { toast('คัดลอกไม่สำเร็จ'); }
     };
     if ($('sumDailySendBtn')) $('sumDailySendBtn').onclick = () => {
-      const text = buildAutoDailySummaryMessage();
+      const text = buildAutoDailySummaryMessage(selectedSummaryDay);
       if (!text) return;
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
       openLineWithText(text);
