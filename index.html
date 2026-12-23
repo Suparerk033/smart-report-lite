@@ -4098,18 +4098,6 @@
                   <textarea id="manualMessage" class="preview-edit" hidden></textarea>
                 </div>
 
-                <details hidden id="iosGroupTools" style="margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.55">
-                  <summary style="cursor:pointer;font-weight:700">iPhone · ส่งรูปเป็นชุดในแชท LINE</summary>
-                  <p>ส่งข้อความรายงานก่อน แล้วเปิดห้องเดิมใน LINE แตะไอคอนรูปภาพ เลือกหลายรูปและกดส่งครั้งเดียว ให้ LINE จัดกลุ่มรูปเอง</p>
-                  <div id="iosSaveWrap" hidden>
-                    <p>ต้องเลือกรูปใหม่ใน LINE หากรูปยังไม่มีในคลัง ให้แตะปุ่มด้านล่างแล้วเลือก “บันทึกภาพ” ในเมนูแชร์ของ iPhone</p>
-                    <button type="button" class="btn-sm" id="iosSavePhotos" style="min-height:44px">เปิดเมนูบันทึกรูป</button>
-                  </div>
-                  <p><b>ทางลัดสำหรับกลุ่มที่ใช้บ่อย</b> คัดลอกลิงก์นี้ไปวางและส่งในกลุ่ม LINE หนึ่งครั้ง แล้วแตะลิงก์จากข้อความในห้องเพื่อเลือกหลายรูปได้เลย ลิงก์ไม่มีรูปหรือข้อมูลรายงาน</p>
-                  <button type="button" class="btn-sm" id="iosCopyPicker" style="min-height:44px">คัดลอกลิงก์เลือกรูปใน LINE</button>
-                  <input id="iosPickerUrl" type="text" readonly hidden aria-label="ลิงก์เลือกรูป" style="width:100%;font-size:16px">
-                  <div role="status" id="iosGroupStatus"></div>
-                </details>
                 <input id="photoInput" type="file" accept="image/*" multiple hidden>
 
                 <section id="photoContainer" hidden>
@@ -5995,11 +5983,6 @@
     function updateSendButtons() {
       const b = $('sendPhotosBtn'); if (!b) return;
       const busy = processingPhotos || savingReport, n = photos.length;
-      if (isIOS()) {
-        $('iosSaveWrap').hidden = !n;
-        $('iosSavePhotos').disabled = busy;
-        $('iosSavePhotos').textContent = 'เปิดเมนูบันทึก ' + n + ' รูปลงคลัง';
-      }
       const dock = $('step3Dock');
       if (dock) dock.classList.toggle('has-photos', n > 0);
       const rf = $('reportForm');
@@ -6090,7 +6073,7 @@
               persistDraft();
             }
             updateSendButtons();
-            toast(isIOS() ? 'เปิดแชร์แล้ว • ตรวจจำนวนรูปใน LINE หากรูปแยก ให้เลือกรูปจากในแชทโดยตรง' : '✅ ส่งรูปครบทั้งหมด ' + imgs.length + ' รูป' + (isBatched ? ' (' + batchTotal + ' ชุด)' : 'พร้อมกัน') + ' แล้ว • ตรวจใน LINE ว่ารูปครบและเข้ากลุ่มถูกต้อง • เสร็จแล้วกด "ลบทั้งหมด"');
+            toast('✅ ส่งรูปครบทั้งหมด ' + imgs.length + ' รูป' + (isBatched ? ' (' + batchTotal + ' ชุด)' : 'พร้อมกัน') + ' แล้ว • ตรวจใน LINE ว่ารูปครบและเข้ากลุ่มถูกต้อง • เสร็จแล้วกด "ลบทั้งหมด"');
           }
         } catch (e) {
           if (e && e.name === 'AbortError') { toast('ยกเลิกการแชร์รูป'); return; }
@@ -6292,32 +6275,6 @@
       toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งข้อความ' + (rcMsg ? ' • ' + rcMsg : '') + more);
     }
 
-    if (isIOS()) {
-      $('iosGroupTools').hidden = false;
-      const status = $('iosGroupStatus');
-      const url = $('iosPickerUrl');
-      url.value = 'https://line.me/R/nv/cameraRoll/multi';
-      $('iosCopyPicker').onclick = async () => {
-        let ok = false;
-        try { ok = await copyText(url.value); } catch (_) {}
-        url.hidden = !!ok;
-        if (!ok) { url.focus(); url.select(); }
-        status.textContent = ok ? 'คัดลอกแล้ว เปิดแชท LINE แล้ววางและส่งลิงก์' : 'แตะค้างเพื่อคัดลอกลิงก์ แล้ววางในแชท LINE';
-      };
-      $('iosSavePhotos').onclick = async () => {
-        if (!photos.length || savingReport || processingPhotos) return;
-        const fallback = 'เปิดเมนูบันทึกไม่ได้ ลองเปิดใน Safari หรือเลือกรูปต้นฉบับในแชท LINE';
-        try {
-          const files = photos.map((src,i) => photoFile(src,i));
-          if (sharePolicyBlocked() || !canNative({files})) { status.textContent = fallback; return; }
-          $('iosSavePhotos').disabled = true;
-          await navigator.share({files});
-          status.textContent = 'ตรวจสอบรูปในคลัง แล้วเลือกรูปในห้อง LINE อีกครั้ง';
-        } catch (e) {
-          status.textContent = e.name === 'AbortError' ? 'ยกเลิกแล้ว รูปยังอยู่ในรายงาน' : fallback;
-        } finally { $('iosSavePhotos').disabled = savingReport || processingPhotos; }
-      };
-    }
     $('fastCopyBtn').onclick = handleFastCopy;
     $('fastSendLineBtn').onclick = handleFastSend;
     $('sendPhotosBtn').onclick = handleSendPhotos;
