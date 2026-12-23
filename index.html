@@ -4624,8 +4624,8 @@
             </div>
 
             <div id="androidOrderBox" style="border-top:1px dashed var(--line);padding-top:10px">
-              <strong style="display:block;margin-bottom:4px;color:var(--navy)">🤖 Android: ลำดับส่งของปุ่ม ⚡</strong>
-              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">เลือกส่งข้อความก่อน (2 จังหวะ) หรือส่งรูปก่อนแล้วกดวางข้อความ (จังหวะเดียว)</p>
+              <strong style="display:block;margin-bottom:4px;color:var(--navy)">📲 ลำดับส่งของปุ่ม "ส่งข้อความ+รูป"</strong>
+              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">เลือกส่งข้อความก่อนแล้วแตะส่งรูปตาม (ค่าเริ่มต้น ใช้ได้ทั้ง iPhone และ Android) หรือส่งรูปก่อนแล้วกดวางข้อความ</p>
               <select id="androidOrderSel" style="width:100%">
                 <option value="text">ข้อความก่อน แล้วส่งรูปตาม (ค่าเริ่มต้น)</option>
                 <option value="photos">รูปก่อน แล้ววางข้อความ (เด้งรอบเดียว)</option>
@@ -5921,7 +5921,7 @@
 
     // Switching to LINE can reload the page and drop attached photos. Cache them on THIS device only for up to 30 minutes.
     const PENDING_TTL = 30 * 60 * 1000;
-    function pendingDB() { return new Promise((res, rej) => { const r = indexedDB.open(PENDING_DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+    function pendingDB() { return new Promise((res, rej) => { const r = indexedDB.open(PENDING_DB_NAME, 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(Error('blocked')); }); }
     async function pendingOp(mode, fn) {
       try {
         const db = await pendingDB();
@@ -6006,7 +6006,8 @@
             : 'เบราว์เซอร์นี้ไม่รองรับแชร์รูปตรง • กดส่งข้อความไป LINE แล้วแนบรูปในแชท LINE ได้เลย')
         : needBatch
           ? 'Android Chrome จำกัดส่งรูปไม่เกิน ' + cap + ' รูป/ครั้ง • กดส่งรูป ' + batchTotal + ' ชุด (ทีละไม่เกิน ' + cap + ' รูป) หรือส่งข้อความแล้วเลือกทั้ง ' + n + ' รูปในแชท LINE'
-        : (isIOS() && n > 1) ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งรูปทั้ง ' + n + ' รูปรอบเดียว (คัดลอกข้อความให้แล้ว วางใน LINE แล้วส่ง) หรือกด ① ส่งข้อความ แล้ว ② ส่งรูป'
+        : (isIOS() && androidOrder() === 'photos') ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งรูปทั้ง ' + n + ' รูปรอบเดียว แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
+        : isIOS() ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งข้อความก่อน (คัดลอกสำรองไว้ให้ด้วย) แล้วแตะแถบสีเขียวส่งรูปทั้ง ' + n + ' รูปต่อในรอบเดียว'
         : (isAndroid() && androidOrder() === 'photos') ? 'Android: ⚡ ส่งรูปก่อน แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
         : 'เปิด LINE ให้เลือกกลุ่มและกดส่งเอง • ⚡ เปิด LINE ส่งข้อความก่อน แล้วกลับมากดส่งรูปต่อ';
     }
@@ -6078,7 +6079,7 @@
     function isAndroid() { return /Android/i.test(navigator.userAgent); }
     function androidOrder() { try { return localStorage.getItem(ANDROID_ORDER_KEY) === 'photos' ? 'photos' : 'text'; } catch (_) { return 'text'; } }
     $('androidOrderSel').value = androidOrder();
-    $('androidOrderSel').onchange = () => { try { localStorage.setItem(ANDROID_ORDER_KEY, $('androidOrderSel').value); } catch (_) {} toast($('androidOrderSel').value === 'photos' ? 'Android: ส่งรูปก่อน แล้ววางข้อความ' : 'Android: ส่งข้อความก่อน แล้วรูป'); updateSendButtons(); };
+    $('androidOrderSel').onchange = () => { try { localStorage.setItem(ANDROID_ORDER_KEY, $('androidOrderSel').value); } catch (_) {} toast($('androidOrderSel').value === 'photos' ? 'ตั้งค่า: ส่งรูปก่อน แล้ววางข้อความ' : 'ตั้งค่า: ส่งข้อความก่อน แล้วส่งรูปตาม'); updateSendButtons(); };
 
     // Clears what is currently being composed (typed notes, numbers, manual edits, attached photos).
     const NOTE_KEYS = ['med', 'leave', 'welfare', 'office', 'incident', 'custom'];
@@ -6162,28 +6163,7 @@
     async function handleSendBoth() {
       if (savingReport || processingPhotos) return;
       if (!photos.length) return toast('ยังไม่ได้แนบรูป — ใช้ปุ่มส่งข้อความไป LINE');
-      if (isIOS() && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
-        const text = reportText();
-        if (!text) return toast('กรุณากรอกข้อความ');
-        let files = null;
-        try { files = getReadyPhotoFiles(photos); } catch (_) { files = null; }
-        if (files && files.length <= photoBatchSize()) {
-          // On iPhone/iPad: when sharing multiple photos to LINE, send pure { files } + copy text to clipboard so iOS LINE Share Extension doesn't choke or drop photos on mixed text+files.
-          if (files.length > 1 && canNative({ files })) {
-            try { precheckReport(); } catch (e) { return toast(e.message); }
-            return sendBothNative(text, files, false, photos.length);
-          }
-          if (canNative({ text, files })) {
-            try { precheckReport(); } catch (e) { return toast(e.message); }
-            return sendBothNative(text, files, true, photos.length);
-          }
-          if (canNative({ files })) {
-            try { precheckReport(); } catch (e) { return toast(e.message); }
-            return sendBothNative(text, files, false, photos.length);
-          }
-        }
-      }
-      if (isAndroid() && androidOrder() === 'photos' && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
+      if ((isAndroid() || isIOS()) && androidOrder() === 'photos' && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
         const text = reportText();
         if (!text) return toast('กรุณากรอกข้อความ');
         const cap = nativeFileShareCap();
@@ -6224,15 +6204,16 @@
       const snapshot = photos.slice();
       savingReport = true; updatePhotoControls();
       const sharing = navigator.share({ text: String(text) }); // called synchronously inside tap
+      try { navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
       let shareErr = null;
       try { await sharing; } catch (e) { shareErr = e; }
       const r = makeEphemeralReport(text, snapshot.length);
       const denied = shareErr && (shareErr.name === 'NotAllowedError' || shareErr.name === 'SecurityError');
       if (denied) {
         webShareRuntimeBlocked = true;
-        draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: true, photosShared: false, followPrompt: snapshot.length > 0 };
+        draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: true, photosShared: false, photoOffset: 0, followPrompt: snapshot.length > 0 };
         localShareDraft = snapshot.length ? { id: r.id, images: snapshot.slice() } : null;
-        if (snapshot.length) await persistDraft();
+        if (snapshot.length) persistDraft();
         try { openLineWithText(text); } catch (_) {}
         const rcMsg = syncRollCallFromReport(currentCat);
         logDailyReport(currentCat, text, snapshot.length);
@@ -6240,12 +6221,13 @@
         savingReport = false; updatePhotoControls(); updateSendButtons();
         return;
       }
-      draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: !shareErr, photosShared: false, followPrompt: !shareErr && snapshot.length > 0 };
+      draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: !shareErr, photosShared: false, photoOffset: 0, followPrompt: !shareErr && snapshot.length > 0 };
       localShareDraft = snapshot.length ? { id: r.id, images: snapshot.slice() } : null;
-      if (snapshot.length) await persistDraft();
+      if (snapshot.length) persistDraft();
       const rcMsg = !shareErr ? syncRollCallFromReport(currentCat) : '';
       if (!shareErr) logDailyReport(currentCat, text, snapshot.length);
-      toast(!shareErr ? '✅ ส่งข้อความแล้ว' + (snapshot.length ? ' • กด ② ส่งรูปต่อ' : '') + (rcMsg ? ' • ' + rcMsg : '')
+      if (!shareErr && snapshot.length) { updateSendButtons(); highlightFollowPhotoBtns(); }
+      toast(!shareErr ? '✅ ส่งข้อความแล้ว' + (snapshot.length ? ' • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปทั้ง ' + snapshot.length + ' รูปต่อ' : '') + (rcMsg ? ' • ' + rcMsg : '')
         : shareErr.name === 'AbortError' ? 'ยกเลิกการส่งข้อความ • กดส่งอีกครั้งได้ทันที'
         : 'ส่งข้อความไม่สำเร็จ (' + (shareErr.name || 'Error') + ') • ลองอีกครั้ง');
       savingReport = false; updatePhotoControls(); updateSendButtons();
