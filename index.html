@@ -1569,6 +1569,10 @@
       transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
     }
 
+    .upload-main[hidden] {
+      display: none !important;
+    }
+
     .upload-main .cam-ico {
       display: inline-flex;
       align-items: center;
@@ -4108,7 +4112,7 @@
               <!-- LINE-Style Bottom Composer Action Bar (Fixed on Mobile Step 2, Docked on Desktop) -->
               <div class="composer-bar" id="composerActionBar">
                 <div class="composer-primary-row">
-                  <button type="button" id="cameraTopBtn" class="upload-main" title="แนบรูปภาพประกอบรายงาน">
+                  <button type="button" id="cameraTopBtn" class="upload-main" title="แนบรูปภาพประกอบรายงาน" hidden>
                     <span class="cam-ico">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                     </span>
@@ -4134,7 +4138,7 @@
                   </button>
                 </div>
 
-                <p class="upload-help composer-meta-line" id="photoProgress" aria-live="polite">ส่งหลายรูปเป็นกรอบรวมแท้: กด "ส่งข้อความไป LINE" แล้วเลือกรูปหลายใบในห้องแชท LINE ได้เลย</p>
+                <p class="upload-help composer-meta-line" id="photoProgress" aria-live="polite">💡 กดส่งข้อความเข้า LINE แล้วแตะปุ่มรูปในแชท LINE เพื่อส่งหลายรูปทีเดียวเป็นกรอบรวมแท้ (ได้สูงสุด 50 รูป)</p>
                 <p id="sendModeHint" class="upload-help composer-hint-line"></p>
               </div>
             </div>
@@ -4613,23 +4617,33 @@
         </details>
 
         <details class="cfg-acc">
-          <summary>📷 ตั้งค่าการส่งรูป & Android</summary>
+          <summary>📷 ตั้งค่าการส่งรูป (โหมดเสริม)</summary>
           <div class="cfg-acc-body">
-            <div id="photoBatchBox">
-              <strong style="display:block;margin-bottom:4px;color:var(--navy)">การส่งหลายรูป (Android Chrome สูงสุด 10 รูป/ชุด)</strong>
-              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">1–10 รูปส่งพร้อมกันในครั้งเดียว (ไม่รวมกรอบ) • หากแนบ 11–30 รูปบน Android Chrome ระบบจะแบ่งส่งอัตโนมัติทีละ 10 รูปตามข้อจำกัดของ Chrome เพื่อไม่ให้ติด NotAllowedError</p>
-              <select id="photoBatchSel" style="width:100%" disabled>
-                <option value="30">อัตโนมัติ (สูงสุด 10 รูป/ชุดบน Android • สูงสุด 30 รูป)</option>
-              </select>
+            <div>
+              <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;font-weight:700;color:var(--navy);cursor:pointer;margin-bottom:5px">
+                <input type="checkbox" id="enableWebPhotoChk" style="width:20px;min-height:20px;flex-shrink:0">
+                <span>เปิดปุ่มแนบรูปในหน้าเว็บ (โหมดเสริม)</span>
+              </label>
+              <p style="margin:0;font-size:12.5px;color:var(--muted)">แนะนำให้ปิดไว้: กด <strong>"ส่งข้อความไป LINE"</strong> แล้วแตะปุ่มรูปในห้องแชท LINE จะส่งหลายรูปทีเดียวได้สูงสุด <strong>50 รูป</strong> และได้กรอบรวมแท้ 2×2 เหมือนส่งใน LINE ทั้ง iPhone และ Android</p>
             </div>
 
-            <div id="androidOrderBox" style="border-top:1px dashed var(--line);padding-top:10px">
-              <strong style="display:block;margin-bottom:4px;color:var(--navy)">📲 ลำดับส่งของปุ่ม "ส่งข้อความ+รูป"</strong>
-              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">เลือกส่งข้อความก่อนแล้วแตะส่งรูปตาม (ค่าเริ่มต้น ใช้ได้ทั้ง iPhone และ Android) หรือส่งรูปก่อนแล้วกดวางข้อความ</p>
-              <select id="androidOrderSel" style="width:100%">
-                <option value="text">ข้อความก่อน แล้วส่งรูปตาม (ค่าเริ่มต้น)</option>
-                <option value="photos">รูปก่อน แล้ววางข้อความ (เด้งรอบเดียว)</option>
-              </select>
+            <div id="webPhotoAdvancedWrap" hidden style="display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:10px">
+              <div id="photoBatchBox">
+                <strong style="display:block;margin-bottom:4px;color:var(--navy)">การส่งหลายรูป (Android Chrome สูงสุด 10 รูป/ชุด)</strong>
+                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">1–10 รูปส่งพร้อมกันในครั้งเดียว (ไม่รวมกรอบ) • หากแนบ 11–30 รูปบน Android Chrome ระบบจะแบ่งส่งอัตโนมัติทีละ 10 รูปตามข้อจำกัดของ Chrome เพื่อไม่ให้ติด NotAllowedError</p>
+                <select id="photoBatchSel" style="width:100%" disabled>
+                  <option value="30">อัตโนมัติ (สูงสุด 10 รูป/ชุดบน Android • สูงสุด 30 รูป)</option>
+                </select>
+              </div>
+
+              <div id="androidOrderBox" style="border-top:1px dashed var(--line);padding-top:10px">
+                <strong style="display:block;margin-bottom:4px;color:var(--navy)">📲 ลำดับส่งของปุ่ม "ส่งข้อความ+รูป"</strong>
+                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">เลือกส่งข้อความก่อนแล้วแตะส่งรูปตาม (ค่าเริ่มต้น ใช้ได้ทั้ง iPhone และ Android) หรือส่งรูปก่อนแล้วกดวางข้อความ</p>
+                <select id="androidOrderSel" style="width:100%">
+                  <option value="text">ข้อความก่อน แล้วส่งรูปตาม (ค่าเริ่มต้น)</option>
+                  <option value="photos">รูปก่อน แล้ววางข้อความ (เด้งรอบเดียว)</option>
+                </select>
+              </div>
             </div>
           </div>
         </details>
@@ -4673,8 +4687,9 @@
     const DAILY_LOG_KEY = 'sr_lite_daily_log';
     const THEME_KEY = 'sr_lite_ui_theme';
     const ANDROID_ORDER_KEY = 'sr_lite_android_order';
+    const WEB_PHOTO_KEY = 'sr_lite_web_photo_attach';
     const PENDING_DB_NAME = 'sr-lite-pending';
-    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, ANDROID_ORDER_KEY];
+    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, ANDROID_ORDER_KEY, WEB_PHOTO_KEY];
 
     // State
     const MAX_PHOTOS = 30;
@@ -7317,8 +7332,27 @@
     $('reportForm').addEventListener('input', render);
 
     // Multi-image attachment (V1.0.3: up to 30 photos)
+    function webPhotoAttachEnabled() { try { return localStorage.getItem(WEB_PHOTO_KEY) === '1'; } catch (_) { return false; } }
+    function syncWebPhotoUI() {
+      const on = webPhotoAttachEnabled();
+      if ($('enableWebPhotoChk')) $('enableWebPhotoChk').checked = on;
+      if ($('webPhotoAdvancedWrap')) $('webPhotoAdvancedWrap').hidden = !on;
+      if ($('cameraTopBtn')) $('cameraTopBtn').hidden = !(on || photos.length > 0);
+    }
+    if ($('enableWebPhotoChk')) {
+      $('enableWebPhotoChk').onchange = () => {
+        const on = !!$('enableWebPhotoChk').checked;
+        try { localStorage.setItem(WEB_PHOTO_KEY, on ? '1' : '0'); } catch (_) {}
+        syncWebPhotoUI();
+        updatePhotoControls();
+        toast(on ? 'เปิดปุ่มแนบรูปในหน้าเว็บแล้ว' : 'ซ่อนปุ่มแนบรูปแล้ว • กดส่งข้อความเข้า LINE แล้วแตะแนบรูปในแชท LINE ได้ทีเดียวสูงสุด 50 รูป');
+      };
+    }
+    syncWebPhotoUI();
+
     function updatePhotoControls() {
       const busy = processingPhotos || savingReport;
+      syncWebPhotoUI();
       $('cameraTopBtn').disabled = busy || photos.length >= MAX_PHOTOS;
       $('removePhoto').disabled = busy;
       $('fastSendLineBtn').disabled = busy;
@@ -7328,7 +7362,7 @@
       if (!processingPhotos && !savingReport) {
         $('photoProgress').textContent = photos.length
           ? 'แนบแล้ว ' + photos.length + ' รูป • ส่งแบบหลายรูปปกติ (สูงสุด 30 รูป)'
-          : 'ส่งหลายรูปเป็นกรอบรวมแท้: กด "ส่งข้อความไป LINE" แล้วเลือกรูปหลายใบในห้องแชท LINE ได้เลย';
+          : '💡 กดส่งข้อความเข้า LINE แล้วแตะปุ่มรูปในแชท LINE เพื่อส่งหลายรูปทีเดียวเป็นกรอบรวมแท้ (ได้สูงสุด 50 รูป)';
       }
     }
 
