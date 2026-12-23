@@ -6006,7 +6006,7 @@
             : 'เบราว์เซอร์นี้ไม่รองรับแชร์รูปตรง • กดส่งข้อความไป LINE แล้วแนบรูปในแชท LINE ได้เลย')
         : needBatch
           ? 'Android Chrome จำกัดส่งรูปไม่เกิน ' + cap + ' รูป/ครั้ง • กดส่งรูป ' + batchTotal + ' ชุด (ทีละไม่เกิน ' + cap + ' รูป) หรือส่งข้อความแล้วเลือกทั้ง ' + n + ' รูปในแชท LINE'
-        : (isIOS() && n > 1) ? 'iPhone: กด "ส่งข้อความ+รูป" เพื่อแชร์ข้อความพร้อมรูปทั้ง ' + n + ' รูปในครั้งเดียว (หรือกด ① ส่งข้อความ แล้ว ② ส่งรูป)'
+        : (isIOS() && n > 1) ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งรูปทั้ง ' + n + ' รูปรอบเดียว (คัดลอกข้อความให้แล้ว วางใน LINE แล้วส่ง) หรือกด ① ส่งข้อความ แล้ว ② ส่งรูป'
         : (isAndroid() && androidOrder() === 'photos') ? 'Android: ⚡ ส่งรูปก่อน แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
         : 'เปิด LINE ให้เลือกกลุ่มและกดส่งเอง • ⚡ เปิด LINE ส่งข้อความก่อน แล้วกลับมากดส่งรูปต่อ';
     }
@@ -6110,7 +6110,8 @@
       savingReport = true; updatePhotoControls();
       // Invoke navigator.share FIRST inside the synchronous tap so clipboard/permission checks never consume transient user activation.
       const sharing = navigator.share(withText ? { text, files } : { files });
-      if (!withText) { try { navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {} }
+      // Always back up text to clipboard (both Android & iOS LINE Share Extension often drop text when files are shared).
+      try { navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
       let shareErr = null;
       try { await sharing; } catch (e) { shareErr = e; }
       const r = makeEphemeralReport(text, snapshot.length);
@@ -6167,13 +6168,18 @@
         let files = null;
         try { files = getReadyPhotoFiles(photos); } catch (_) { files = null; }
         if (files && files.length <= photoBatchSize()) {
+          // On iPhone/iPad: when sharing multiple photos to LINE, send pure { files } + copy text to clipboard so iOS LINE Share Extension doesn't choke or drop photos on mixed text+files.
+          if (files.length > 1 && canNative({ files })) {
+            try { precheckReport(); } catch (e) { return toast(e.message); }
+            return sendBothNative(text, files, false, photos.length);
+          }
           if (canNative({ text, files })) {
             try { precheckReport(); } catch (e) { return toast(e.message); }
-            return sendBothNative(text, files, true);
+            return sendBothNative(text, files, true, photos.length);
           }
           if (canNative({ files })) {
             try { precheckReport(); } catch (e) { return toast(e.message); }
-            return sendBothNative(text, files, false);
+            return sendBothNative(text, files, false, photos.length);
           }
         }
       }
@@ -7864,6 +7870,9 @@
       if(route==='manualPhotos'){showBrowserFallback(sharePolicyBlocked()?shareBlockExplain():'เครื่องนี้ไม่รองรับ Web Share สำหรับข้อความพร้อมรูป');$('browserFallback').scrollIntoView({block:'nearest'});return;}
       const data={text:String(activeReport.message||'')};
       if(preparedFiles.length)data.files=preparedFiles.slice();
+      if (isIOS() && preparedFiles.length > 1 && canNative({ files: preparedFiles.slice() })) {
+        return transferShare({ files: preparedFiles.slice() }, 'รูปทั้งหมด ' + preparedFiles.length + ' รูปรอบเดียว (คัดลอกข้อความให้แล้ว)', true);
+      }
       if (isIOS() && preparedFiles.length && !canNative(data) && canNative({ files: preparedFiles.slice() })) {
         return transferShare({ files: preparedFiles.slice() }, 'รูปทั้งหมด ' + preparedFiles.length + ' รูปพร้อมกัน (คัดลอกข้อความให้แล้ว)', true);
       }
