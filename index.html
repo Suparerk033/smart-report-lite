@@ -4154,7 +4154,7 @@
               <!-- LINE-Style Bottom Composer Action Bar (Fixed on Mobile Step 2, Docked on Desktop) -->
               <div class="composer-bar" id="composerActionBar">
                 <div class="composer-primary-row">
-                  <button type="button" id="cameraTopBtn" class="upload-main" title="แนบรูปภาพประกอบรายงาน" hidden>
+                  <button type="button" id="cameraTopBtn" class="upload-main" title="แนบรูปภาพประกอบรายงาน">
                     <span class="cam-ico">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
                     </span>
@@ -4180,7 +4180,7 @@
                   </button>
                 </div>
 
-                <p class="upload-help composer-meta-line" id="photoProgress" aria-live="polite">📷 ส่งรูปเป็นกลุ่มทีเดียว: กดส่งข้อความ → กด "ไปที่ห้องแชท" ใน LINE → แตะไอคอนรูปภาพเลือกส่งพร้อมกัน</p>
+                <p class="upload-help composer-meta-line" id="photoProgress" aria-live="polite">แนบรูปได้สูงสุด 30 รูป • แนบรูปแล้วกด "ส่งข้อความ+รูป" เพื่อส่งไปพร้อมกันได้เลย</p>
                 <p id="sendModeHint" class="upload-help composer-hint-line"></p>
               </div>
             </div>
@@ -4659,31 +4659,33 @@
         </details>
 
         <details class="cfg-acc">
-          <summary>📷 ตั้งค่าการส่งรูป (โหมดเสริม)</summary>
+          <summary>📷 ตั้งค่าการส่งรูป</summary>
           <div class="cfg-acc-body">
             <div>
               <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;font-weight:700;color:var(--navy);cursor:pointer;margin-bottom:5px">
-                <input type="checkbox" id="enableWebPhotoChk" style="width:20px;min-height:20px;flex-shrink:0">
-                <span>เปิดปุ่มแนบรูปในหน้าเว็บ (โหมดเสริม)</span>
+                <input type="checkbox" id="enableWebPhotoChk" checked style="width:20px;min-height:20px;flex-shrink:0">
+                <span>แสดงปุ่มแนบรูปในหน้าเว็บ (ค่าเริ่มต้น)</span>
               </label>
-              <p style="margin:0;font-size:12.5px;color:var(--muted)">แนะนำให้ปิดไว้: กด <strong>"ส่งข้อความไป LINE"</strong> แล้วแตะปุ่มรูปในห้องแชท LINE จะส่งหลายรูปทีเดียวได้สูงสุด <strong>50 รูป</strong> และได้กรอบรวมแท้ 2×2 เหมือนส่งใน LINE ทั้ง iPhone และ Android</p>
+              <p style="margin:0;font-size:12.5px;color:var(--muted)">แนบรูปในหน้าเว็บแล้วกด <strong>"ส่งข้อความ+รูป"</strong> เพื่อส่งไปพร้อมกันได้เลย (เอาติ๊กออกได้หากต้องการซ่อนปุ่มรูปเพื่อส่งเฉพาะข้อความ)</p>
             </div>
 
-            <div id="webPhotoAdvancedWrap" hidden style="display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:10px">
+            <div id="webPhotoAdvancedWrap" style="display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:10px">
               <div id="photoBatchBox">
-                <strong style="display:block;margin-bottom:4px;color:var(--navy)">การส่งหลายรูป (Android Chrome สูงสุด 10 รูป/ชุด)</strong>
-                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">1–10 รูปส่งพร้อมกันในครั้งเดียว (ไม่รวมกรอบ) • หากแนบ 11–30 รูปบน Android Chrome ระบบจะแบ่งส่งอัตโนมัติทีละ 10 รูปตามข้อจำกัดของ Chrome เพื่อไม่ให้ติด NotAllowedError</p>
+                <strong style="display:block;margin-bottom:4px;color:var(--navy)">การส่งหลายรูป (iPhone สูงสุด 30 รูป • Android Chrome สูงสุด 10 รูป/ชุด)</strong>
+                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">iPhone ส่งข้อความพร้อมรูปทั้งหมดในครั้งเดียว • Android Chrome 1–10 รูปส่งพร้อมกันในชุดเดียว (11–30 รูปแบ่งส่งอัตโนมัติทีละ 10 รูปไม่ให้ติด NotAllowedError)</p>
                 <select id="photoBatchSel" style="width:100%" disabled>
-                  <option value="30">อัตโนมัติ (สูงสุด 10 รูป/ชุดบน Android • สูงสุด 30 รูป)</option>
+                  <option value="30">อัตโนมัติ (สูงสุด 30 รูป • Android ชุดละ 10 รูป)</option>
                 </select>
               </div>
 
               <div id="androidOrderBox" style="border-top:1px dashed var(--line);padding-top:10px">
-                <strong style="display:block;margin-bottom:4px;color:var(--navy)">📲 ลำดับส่งของปุ่ม "ส่งข้อความ+รูป"</strong>
-                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">เลือกส่งข้อความก่อนแล้วแตะส่งรูปตาม (ค่าเริ่มต้น ใช้ได้ทั้ง iPhone และ Android) หรือส่งรูปก่อนแล้วกดวางข้อความ</p>
+                <strong style="display:block;margin-bottom:4px;color:var(--navy)">📲 รูปแบบการส่งของปุ่ม "ส่งข้อความ+รูป"</strong>
+                <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">ค่าเริ่มต้น: iPhone ส่งข้อความ+รูปไปพร้อมกันในครั้งเดียว (ส่วน Android ส่งข้อความก่อนแล้วส่งรูปตามเพื่อไม่ให้ LINE ตัดข้อความ)</p>
                 <select id="androidOrderSel" style="width:100%">
-                  <option value="text">ข้อความก่อน แล้วส่งรูปตาม (ค่าเริ่มต้น)</option>
-                  <option value="photos">รูปก่อน แล้ววางข้อความ (เด้งรอบเดียว)</option>
+                  <option value="auto">ส่งพร้อมกันในครั้งเดียว (ค่าเริ่มต้น iPhone • Android ข้อความ→รูป)</option>
+                  <option value="both">ส่งข้อความ+รูปพร้อมกันในครั้งเดียว (ทุกอุปกรณ์)</option>
+                  <option value="text">ส่งแยก 2 จังหวะ: ข้อความก่อน แล้วส่งรูปตาม</option>
+                  <option value="photos">ส่งรูปก่อน แล้วกดวางข้อความ</option>
                 </select>
               </div>
             </div>
@@ -4728,10 +4730,10 @@
     const ROLLCALL_KEY = 'sr_lite_rollcall';
     const DAILY_LOG_KEY = 'sr_lite_daily_log';
     const THEME_KEY = 'sr_lite_ui_theme';
-    const ANDROID_ORDER_KEY = 'sr_lite_android_order';
-    const WEB_PHOTO_KEY = 'sr_lite_web_photo_attach';
+    const ANDROID_ORDER_KEY = 'sr_lite_android_order3';
+    const WEB_PHOTO_KEY = 'sr_lite_web_photo_attach2';
     const PENDING_DB_NAME = 'sr-lite-pending';
-    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, ANDROID_ORDER_KEY, WEB_PHOTO_KEY];
+    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, 'sr_lite_android_order', ANDROID_ORDER_KEY, 'sr_lite_web_photo_attach', WEB_PHOTO_KEY];
 
     // State
     const MAX_PHOTOS = 30;
@@ -6063,8 +6065,10 @@
             : 'เบราว์เซอร์นี้ไม่รองรับแชร์รูปตรง • กดส่งข้อความไป LINE แล้วแนบรูปในแชท LINE ได้เลย')
         : needBatch
           ? 'Android Chrome จำกัดส่งรูปไม่เกิน ' + cap + ' รูป/ครั้ง • กดส่งรูป ' + batchTotal + ' ชุด (ทีละไม่เกิน ' + cap + ' รูป) หรือส่งข้อความแล้วเลือกทั้ง ' + n + ' รูปในแชท LINE'
+        : (isIOS() && ['auto', 'both'].includes(androidOrder())) ? 'iPhone: กด "ส่งข้อความ+รูป" เพื่อส่งข้อความพร้อมรูปทั้ง ' + n + ' รูปไปพร้อมกันในครั้งเดียว'
         : (isIOS() && androidOrder() === 'photos') ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งรูปทั้ง ' + n + ' รูปรอบเดียว แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
-        : isIOS() ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งข้อความก่อน (คัดลอกสำรองไว้ให้ด้วย) แล้วแตะแถบสีเขียวส่งรูปทั้ง ' + n + ' รูปต่อในรอบเดียว'
+        : isIOS() ? 'iPhone: กด "ส่งข้อความ+รูป" ส่งข้อความก่อน แล้วแตะแถบสีเขียวส่งรูปทั้ง ' + n + ' รูปต่อในรอบเดียว'
+        : (androidOrder() === 'both') ? 'กด "ส่งข้อความ+รูป" เพื่อส่งข้อความและรูปพร้อมกัน (หาก LINE ตัดข้อความ ระบบคัดลอกสำรองไว้ให้กดวางได้ทันที)'
         : (isAndroid() && androidOrder() === 'photos') ? 'Android: ⚡ ส่งรูปก่อน แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
         : 'เปิด LINE ให้เลือกกลุ่มและกดส่งเอง • ⚡ เปิด LINE ส่งข้อความก่อน แล้วกลับมากดส่งรูปต่อ';
     }
@@ -6134,9 +6138,19 @@
     $('photoBatchSel').value = String(photoBatchSize());
 
     function isAndroid() { return /Android/i.test(navigator.userAgent); }
-    function androidOrder() { try { return localStorage.getItem(ANDROID_ORDER_KEY) === 'photos' ? 'photos' : 'text'; } catch (_) { return 'text'; } }
+    function androidOrder() {
+      try {
+        const v = localStorage.getItem(ANDROID_ORDER_KEY);
+        return ['auto', 'both', 'text', 'photos'].includes(v) ? v : 'auto';
+      } catch (_) { return 'auto'; }
+    }
     $('androidOrderSel').value = androidOrder();
-    $('androidOrderSel').onchange = () => { try { localStorage.setItem(ANDROID_ORDER_KEY, $('androidOrderSel').value); } catch (_) {} toast($('androidOrderSel').value === 'photos' ? 'ตั้งค่า: ส่งรูปก่อน แล้ววางข้อความ' : 'ตั้งค่า: ส่งข้อความก่อน แล้วส่งรูปตาม'); updateSendButtons(); };
+    $('androidOrderSel').onchange = () => {
+      const v = $('androidOrderSel').value;
+      try { localStorage.setItem(ANDROID_ORDER_KEY, v); } catch (_) {}
+      toast(v === 'photos' ? 'ตั้งค่า: ส่งรูปก่อน แล้ววางข้อความ' : v === 'text' ? 'ตั้งค่า: ส่งข้อความก่อน แล้วส่งรูปตาม' : 'ตั้งค่า: ส่งข้อความ+รูปไปพร้อมกันในครั้งเดียว');
+      updateSendButtons();
+    };
 
     // Clears what is currently being composed (typed notes, numbers, manual edits, attached photos).
     const NOTE_KEYS = ['med', 'leave', 'welfare', 'office', 'incident', 'custom'];
@@ -6220,15 +6234,36 @@
     async function handleSendBoth() {
       if (savingReport || processingPhotos) return;
       if (!photos.length) return toast('ยังไม่ได้แนบรูป — ใช้ปุ่มส่งข้อความไป LINE');
-      if ((isAndroid() || isIOS()) && androidOrder() === 'photos' && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
-        const text = reportText();
-        if (!text) return toast('กรุณากรอกข้อความ');
-        const cap = nativeFileShareCap();
-        let files = null;
-        try { files = getReadyPhotoFiles(photos.slice(0, cap)); } catch (_) { files = null; }
-        if (files && files.length && canNative({ files })) {
-          try { precheckReport(); } catch (e) { return toast(e.message); }
-          return sendBothNative(text, files, false, photos.length);
+      const ord = androidOrder();
+      if (typeof navigator.share === 'function' && !sharePolicyBlocked()) {
+        // Default on iPhone/iPad ('auto') or explicit 'both' on any device: send { text, files } TOGETHER in one share!
+        if ((isIOS() && ord === 'auto') || ord === 'both') {
+          const text = reportText();
+          if (!text) return toast('กรุณากรอกข้อความ');
+          const cap = nativeFileShareCap();
+          let files = null;
+          try { files = getReadyPhotoFiles(photos.slice(0, cap)); } catch (_) { files = null; }
+          if (files && files.length <= photoBatchSize()) {
+            if (canNative({ text, files })) {
+              try { precheckReport(); } catch (e) { return toast(e.message); }
+              return sendBothNative(text, files, true, photos.length);
+            }
+            if (canNative({ files })) {
+              try { precheckReport(); } catch (e) { return toast(e.message); }
+              return sendBothNative(text, files, false, photos.length);
+            }
+          }
+        }
+        if ((isAndroid() || isIOS()) && ord === 'photos') {
+          const text = reportText();
+          if (!text) return toast('กรุณากรอกข้อความ');
+          const cap = nativeFileShareCap();
+          let files = null;
+          try { files = getReadyPhotoFiles(photos.slice(0, cap)); } catch (_) { files = null; }
+          if (files && files.length && canNative({ files })) {
+            try { precheckReport(); } catch (e) { return toast(e.message); }
+            return sendBothNative(text, files, false, photos.length);
+          }
         }
       }
       await handleFastSend();
@@ -6313,7 +6348,7 @@
       logDailyReport(currentCat, text, snapshot.length);
       if (snapshot.length) persistDraft(); else pendingClear();
       updateSendButtons();
-      const more = snapshot.length ? ' • กลับมาแล้วกด ② ส่งรูปต่อ' : ' • กด "ไปที่ห้องแชท" ใน LINE แล้วแตะไอคอนรูปภาพเลือกส่งหลายรูปทีเดียว';
+      const more = snapshot.length ? ' • กลับมาแล้วกด ② ส่งรูปต่อ' : '';
       toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งข้อความ' + (rcMsg ? ' • ' + rcMsg : '') + more);
     }
 
@@ -7374,7 +7409,7 @@
     $('reportForm').addEventListener('input', render);
 
     // Multi-image attachment (V1.0.3: up to 30 photos)
-    function webPhotoAttachEnabled() { try { return localStorage.getItem(WEB_PHOTO_KEY) === '1'; } catch (_) { return false; } }
+    function webPhotoAttachEnabled() { try { return localStorage.getItem(WEB_PHOTO_KEY) !== '0'; } catch (_) { return true; } }
     function syncWebPhotoUI() {
       const on = webPhotoAttachEnabled();
       if ($('enableWebPhotoChk')) $('enableWebPhotoChk').checked = on;
@@ -7387,7 +7422,7 @@
         try { localStorage.setItem(WEB_PHOTO_KEY, on ? '1' : '0'); } catch (_) {}
         syncWebPhotoUI();
         updatePhotoControls();
-        toast(on ? 'เปิดปุ่มแนบรูปในหน้าเว็บแล้ว' : 'ซ่อนปุ่มแนบรูปแล้ว • กดส่งข้อความเข้า LINE แล้วแตะแนบรูปในแชท LINE ได้ทีเดียวสูงสุด 50 รูป');
+        toast(on ? 'แสดงปุ่มแนบรูปในหน้าเว็บแล้ว' : 'ซ่อนปุ่มแนบรูปแล้ว • ส่งเฉพาะข้อความจากเว็บ');
       };
     }
     syncWebPhotoUI();
@@ -7403,8 +7438,10 @@
       $('photoBadgeText').textContent = photos.length + '/' + MAX_PHOTOS;
       if (!processingPhotos && !savingReport) {
         $('photoProgress').textContent = photos.length
-          ? 'แนบแล้ว ' + photos.length + ' รูป • ส่งแบบหลายรูปปกติ (สูงสุด 30 รูป)'
-          : '📷 ส่งรูปเป็นกลุ่มทีเดียว: กดส่งข้อความ → กด "ไปที่ห้องแชท" ใน LINE → แตะไอคอนรูปภาพเลือกส่งพร้อมกัน';
+          ? 'แนบแล้ว ' + photos.length + ' รูป • กด "ส่งข้อความ+รูป" เพื่อส่งไปพร้อมกันได้เลย'
+          : webPhotoAttachEnabled()
+            ? 'แนบรูปได้สูงสุด 30 รูป • แนบรูปแล้วกด "ส่งข้อความ+รูป" เพื่อส่งไปพร้อมกันได้เลย'
+            : 'โหมดส่งเฉพาะข้อความ • เปิดปุ่มแนบรูปกลับได้ที่ ⚙️ ตั้งค่า';
       }
     }
 
@@ -7928,9 +7965,6 @@
       if(route==='manualPhotos'){showBrowserFallback(sharePolicyBlocked()?shareBlockExplain():'เครื่องนี้ไม่รองรับ Web Share สำหรับข้อความพร้อมรูป');$('browserFallback').scrollIntoView({block:'nearest'});return;}
       const data={text:String(activeReport.message||'')};
       if(preparedFiles.length)data.files=preparedFiles.slice();
-      if (isIOS() && preparedFiles.length > 1 && canNative({ files: preparedFiles.slice() })) {
-        return transferShare({ files: preparedFiles.slice() }, 'รูปทั้งหมด ' + preparedFiles.length + ' รูปรอบเดียว (คัดลอกข้อความให้แล้ว)', true);
-      }
       if (isIOS() && preparedFiles.length && !canNative(data) && canNative({ files: preparedFiles.slice() })) {
         return transferShare({ files: preparedFiles.slice() }, 'รูปทั้งหมด ' + preparedFiles.length + ' รูปพร้อมกัน (คัดลอกข้อความให้แล้ว)', true);
       }
