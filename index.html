@@ -4616,10 +4616,10 @@
           <summary>📷 ตั้งค่าการส่งรูป & Android</summary>
           <div class="cfg-acc-body">
             <div id="photoBatchBox">
-              <strong style="display:block;margin-bottom:4px;color:var(--navy)">ส่งรูปทั้งหมดพร้อมกัน</strong>
-              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">ส่งไฟล์รูปทั้งหมดในคำขอแชร์เดียว สูงสุด 30 รูป ไม่แบ่งชุด หากแชร์ไม่ได้ให้แนบรูปทั้งหมดใน LINE เอง การจัดกลุ่มรูปขึ้นอยู่กับ LINE</p>
+              <strong style="display:block;margin-bottom:4px;color:var(--navy)">การส่งหลายรูป (Android Chrome สูงสุด 10 รูป/ชุด)</strong>
+              <p style="margin:0 0 6px;font-size:12.5px;color:var(--muted)">1–10 รูปส่งพร้อมกันในครั้งเดียว (ไม่รวมกรอบ) • หากแนบ 11–30 รูปบน Android Chrome ระบบจะแบ่งส่งอัตโนมัติทีละ 10 รูปตามข้อจำกัดของ Chrome เพื่อไม่ให้ติด NotAllowedError</p>
               <select id="photoBatchSel" style="width:100%" disabled>
-                <option value="30">ทั้งหมดทีเดียว (สูงสุด 30 รูป)</option>
+                <option value="30">อัตโนมัติ (สูงสุด 10 รูป/ชุดบน Android • สูงสุด 30 รูป)</option>
               </select>
             </div>
 
@@ -5933,17 +5933,19 @@
     const pendingGet = () => pendingOp('readonly', st => st.get('pending'));
     const pendingClear = () => pendingOp('readwrite', st => st.delete('pending'));
     async function persistDraft() {
-      if (draft && photos.length) await pendingPut({ at: Date.now(), draft: { id: draft.id, report: draft.report, photoCount: draft.photoCount, textSent: !!draft.textSent, photosShared: !!draft.photosShared }, photos: photos.slice() });
+      if (draft && photos.length) await pendingPut({ at: Date.now(), draft: { id: draft.id, report: draft.report, photoCount: draft.photoCount, textSent: !!draft.textSent, photosShared: !!draft.photosShared, photoOffset: Number(draft.photoOffset || 0) }, photos: photos.slice() });
     }
     async function restorePending() {
       const p = await pendingGet(); if (!p) return;
       if (Date.now() - p.at > PENDING_TTL || !Array.isArray(p.photos) || !p.photos.length || !p.draft) { await pendingClear(); return; }
       photos = p.photos.slice();
-      draft = { ...p.draft, awaitReturn: false, followPrompt: true };
+      const off = Math.max(0, Math.min(Number(p.draft.photoOffset || 0), photos.length));
+      draft = { ...p.draft, photoOffset: off >= photos.length ? 0 : off, awaitReturn: false, followPrompt: true };
       localShareDraft = { id: draft.id, images: photos.slice() };
       renderAttachments(); updateSendButtons();
       const b = $('sendPhotosBtn'); b.classList.add('pulse-step'); setTimeout(() => b.classList.remove('pulse-step'), 6000);
-      toast('พบรูปที่ยังไม่ได้ส่ง (' + photos.length + ' รูป) • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปต่อ');
+      const remain = photos.length - (draft.photoOffset || 0);
+      toast('พบรูปที่ยังไม่ได้ส่ง (' + remain + ' รูปที่เหลือ) • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปต่อ');
     }
     pendingGet().then(p => { if (p && Date.now() - p.at > PENDING_TTL) pendingClear(); });
 
@@ -5958,6 +5960,11 @@
     }
     $('clearLocalBtn').onclick = clearLocalData;
 
+    var CHROME_SHARE_MAX_FILES = 10;
+    function nativeFileShareCap() {
+      // Chromium/Android hard-caps navigator.share() at 10 files (kMaxSharedFileCount = 10); exceeding 10 throws NotAllowedError.
+      return isIOS() ? MAX_PHOTOS : CHROME_SHARE_MAX_FILES;
+    }
     function updateSendButtons() {
       const b = $('sendPhotosBtn'); if (!b) return;
       const busy = processingPhotos || savingReport, n = photos.length;
@@ -5968,14 +5975,28 @@
       if ($('cameraTopBtn')) $('cameraTopBtn').classList.toggle('has-photos', n > 0);
       b.disabled = busy || !n || (!(draft && draft.textSent) && !isIOS());
       const bb = $('sendBothBtn'); if (bb) bb.disabled = busy || !n;
+      const cap = nativeFileShareCap();
+      const off = (draft && !draft.photosShared && Number(draft.photoOffset) > 0 && Number(draft.photoOffset) < n) ? Number(draft.photoOffset) : 0;
+      const needBatch = n > cap && !sharePolicyBlocked();
+      const batchIdx = Math.floor(off / cap) + 1;
+      const batchTotal = Math.ceil(n / cap);
+      const batchEnd = Math.min(n, off + cap);
       const fb = $('photoFollowBar');
       if (fb) {
         const show = !!(draft && draft.textSent && !draft.photosShared && n > 0 && !busy && draft.followPrompt !== false);
         fb.hidden = !show;
-        if (show) fb.textContent = '📷 แตะที่นี่เพื่อส่งรูป ' + n + ' รูป ต่อจากข้อความ';
+        if (show) {
+          fb.textContent = needBatch
+            ? '📷 แตะส่งรูปชุดที่ ' + batchIdx + '/' + batchTotal + ' (รูปที่ ' + (off + 1) + '–' + batchEnd + ' จาก ' + n + ' รูป)'
+            : '📷 แตะที่นี่เพื่อส่งรูป ' + n + ' รูป ต่อจากข้อความ';
+        }
       }
       const photoLbl = $('sendPhotosLabel') || b;
-      photoLbl.textContent = (draft && draft.photosShared) ? '② ส่งรูปอีกครั้ง (' + n + ')' : '② ส่งรูป' + (n ? ' (' + n + ')' : '');
+      photoLbl.textContent = (draft && draft.photosShared)
+        ? '② ส่งรูปอีกครั้ง (' + n + ')'
+        : needBatch
+          ? '② ส่งรูป ' + (off + 1) + '–' + batchEnd + ' (ชุด ' + batchIdx + '/' + batchTotal + ')'
+          : '② ส่งรูป' + (n ? ' (' + n + ')' : '');
       const bothLbl = $('sendBothLabel');
       if (bothLbl) bothLbl.textContent = 'ส่งข้อความ+รูป';
       $('sendModeHint').textContent = !n
@@ -5983,6 +6004,8 @@
         : sharePolicyBlocked()
           ? (inLineInAppBrowser() ? 'เปิดในเบราว์เซอร์ของ LINE (จำกัด Web Share รูป) • แตะ ⋮ → เปิดใน Chrome/Safari หรือกดส่งข้อความไป LINE แล้วแนบรูปในแชท'
             : 'เบราว์เซอร์นี้ไม่รองรับแชร์รูปตรง • กดส่งข้อความไป LINE แล้วแนบรูปในแชท LINE ได้เลย')
+        : needBatch
+          ? 'Android Chrome จำกัดส่งรูปไม่เกิน ' + cap + ' รูป/ครั้ง • กดส่งรูป ' + batchTotal + ' ชุด (ทีละไม่เกิน ' + cap + ' รูป) หรือส่งข้อความแล้วเลือกทั้ง ' + n + ' รูปในแชท LINE'
         : (isIOS() && n > 1) ? 'iPhone: กด "ส่งข้อความ+รูป" เพื่อแชร์ข้อความพร้อมรูปทั้ง ' + n + ' รูปในครั้งเดียว (หรือกด ① ส่งข้อความ แล้ว ② ส่งรูป)'
         : (isAndroid() && androidOrder() === 'photos') ? 'Android: ⚡ ส่งรูปก่อน แล้วในแชท LINE กดค้างช่องพิมพ์ → วาง (ระบบคัดลอกข้อความให้แล้ว) → ส่ง'
         : 'เปิด LINE ให้เลือกกลุ่มและกดส่งเอง • ⚡ เปิด LINE ส่งข้อความก่อน แล้วกลับมากดส่งรูปต่อ';
@@ -6000,20 +6023,47 @@
       if ((!draft || !draft.textSent) && !isIOS()) return toast('กด ① ส่งข้อความก่อน');
       if (!photos.length) return toast('ยังไม่ได้แนบรูป');
       const imgs = photos.slice();
+      const cap = nativeFileShareCap();
+      const start = (draft && !draft.photosShared && Number(draft.photoOffset) > 0 && Number(draft.photoOffset) < imgs.length) ? Number(draft.photoOffset) : 0;
+      const end = Math.min(imgs.length, start + cap);
+      const batchImgs = imgs.slice(start, end);
+      const isBatched = imgs.length > cap;
+      const batchNum = Math.floor(start / cap) + 1;
+      const batchTotal = Math.ceil(imgs.length / cap);
       let files = null;
-      // Call navigator.share straight from the click using pre-cached File objects so iOS Safari keeps user activation.
-      if (imgs.length <= photoBatchSize() && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
-        try { files = getReadyPhotoFiles(imgs); } catch (_) { files = null; }
+      // Call navigator.share straight from the click using pre-cached File objects (respecting Chrome's 10-file Web Share cap).
+      if (batchImgs.length <= photoBatchSize() && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
+        try { files = batchImgs.map((p, k) => photoFile(p, start + k)); } catch (_) { files = null; }
       }
       if (files && canNative({ files })) {
         try {
           await navigator.share({ files });
-          if (draft) { draft.photosShared = true; persistDraft(); }
-          updateSendButtons();
-          toast('ส่งคำขอแชร์รูปทั้งหมด ' + imgs.length + ' รูปพร้อมกันแล้ว • ตรวจใน LINE ว่ารูปครบและเข้ากลุ่มถูกต้อง • เสร็จแล้วกด "ลบทั้งหมด"');
+          if (end < imgs.length) {
+            if (draft) {
+              draft.photoOffset = end;
+              draft.photosShared = false;
+              draft.followPrompt = true;
+              draft.awaitReturn = true;
+              persistDraft();
+            }
+            updateSendButtons();
+            highlightFollowPhotoBtns();
+            toast('✅ ส่งรูปชุดที่ ' + batchNum + '/' + batchTotal + ' (รูปที่ ' + (start + 1) + '–' + end + ') แล้ว • กลับมาแตะแถบสีเขียวเพื่อส่งอีก ' + (imgs.length - end) + ' รูปที่เหลือ (รูปที่ ' + (end + 1) + '–' + imgs.length + ')');
+          } else {
+            if (draft) {
+              draft.photoOffset = 0;
+              draft.photosShared = true;
+              draft.awaitReturn = false;
+              persistDraft();
+            }
+            updateSendButtons();
+            toast('✅ ส่งรูปครบทั้งหมด ' + imgs.length + ' รูป' + (isBatched ? ' (' + batchTotal + ' ชุด)' : 'พร้อมกัน') + ' แล้ว • ตรวจใน LINE ว่ารูปครบและเข้ากลุ่มถูกต้อง • เสร็จแล้วกด "ลบทั้งหมด"');
+          }
         } catch (e) {
           if (e && e.name === 'AbortError') { toast('ยกเลิกการแชร์รูป'); return; }
-          if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { webShareRuntimeBlocked = true; updateSendButtons(); }
+          if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') && files.length <= CHROME_SHARE_MAX_FILES) {
+            webShareRuntimeBlocked = true; updateSendButtons();
+          }
           await openPhotoFallback(imgs);
         }
         return;
@@ -6055,7 +6105,7 @@
       if (currentCat === 'duty' && !DUTY_TEAMS[dutyTeam]) throw Error('กรุณาเลือกกลุ่มเจ้าหน้าที่');
       if (['duty','med','leave'].includes(currentCat) && !numbers.length) throw Error('กรุณากรอกหมายเลขก่อนส่ง');
     }
-    async function sendBothNative(text, files, withText = true) {
+    async function sendBothNative(text, files, withText = true, totalPhotos = files.length) {
       const snapshot = photos.slice();
       savingReport = true; updatePhotoControls();
       // Invoke navigator.share FIRST inside the synchronous tap so clipboard/permission checks never consume transient user activation.
@@ -6067,18 +6117,28 @@
       if (!shareErr) {
         const rcMsg = syncRollCallFromReport(currentCat);
         logDailyReport(currentCat, text, snapshot.length);
+        if (files.length < totalPhotos) {
+          draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: true, photosShared: false, photoOffset: files.length, followPrompt: true, awaitReturn: true };
+          localShareDraft = { id: r.id, images: snapshot.slice() };
+          await persistDraft();
+          savingReport = false; updatePhotoControls(); updateSendButtons(); highlightFollowPhotoBtns();
+          toast('✅ ส่งรูปชุดที่ 1/' + Math.ceil(totalPhotos / files.length) + ' (รูป 1–' + files.length + ') และคัดลอกข้อความแล้ว • ในแชท LINE กดวางข้อความแล้วส่ง จากนั้นกลับมาแตะแถบสีเขียวส่งอีก ' + (totalPhotos - files.length) + ' รูปที่เหลือ' + (rcMsg ? ' • ' + rcMsg : ''));
+          return;
+        }
         draft = null; localShareDraft = null; clearPhoto();
         toast((withText
           ? '✅ ส่งข้อความและรูปไปที่ LINE แล้ว • ตรวจในกลุ่มว่าครบ'
           : '✅ ส่งรูปทั้งหมด ' + snapshot.length + ' รูปพร้อมกันแล้ว • คัดลอกข้อความไว้ให้แล้ว ในแชท LINE กดค้างช่องพิมพ์ → วาง → ส่ง') + (rcMsg ? ' • ' + rcMsg : ''));
       } else {
         const denied = shareErr.name === 'NotAllowedError' || shareErr.name === 'SecurityError';
-        if (denied) webShareRuntimeBlocked = true;
-        draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: false, photosShared: false, followPrompt: false };
+        if (denied && files.length <= CHROME_SHARE_MAX_FILES) webShareRuntimeBlocked = true;
+        draft = { id: r.id, report: r, photoCount: snapshot.length, textSent: false, photosShared: false, photoOffset: 0, followPrompt: false };
         localShareDraft = { id: r.id, images: snapshot.slice() };
         if (denied) {
           savingReport = false; updatePhotoControls(); updateSendButtons();
-          toast('เบราว์เซอร์จำกัด Web Share • ใช้ปุ่มเปิด LINE ส่งข้อความและแนบรูปในแชท LINE แทน');
+          toast(files.length > CHROME_SHARE_MAX_FILES
+            ? 'เบราว์เซอร์จำกัดแชร์ไม่เกิน 10 รูป/ครั้ง • เลือกส่งเป็นชุดละ 10 รูปในหน้าต่างนี้ได้เลย'
+            : 'เบราว์เซอร์จำกัด Web Share • ใช้ปุ่มเปิด LINE ส่งข้อความและแนบรูปในแชท LINE แทน');
           await openShare(r, snapshot);
           return;
         }
@@ -6120,11 +6180,12 @@
       if (isAndroid() && androidOrder() === 'photos' && typeof navigator.share === 'function' && !sharePolicyBlocked()) {
         const text = reportText();
         if (!text) return toast('กรุณากรอกข้อความ');
+        const cap = nativeFileShareCap();
         let files = null;
-        try { files = getReadyPhotoFiles(photos); } catch (_) { files = null; }
-        if (files && files.length <= photoBatchSize() && canNative({ files })) {
+        try { files = getReadyPhotoFiles(photos.slice(0, cap)); } catch (_) { files = null; }
+        if (files && files.length && canNative({ files })) {
           try { precheckReport(); } catch (e) { return toast(e.message); }
-          return sendBothNative(text, files, false);
+          return sendBothNative(text, files, false, photos.length);
         }
       }
       await handleFastSend();
@@ -6141,7 +6202,14 @@
       draft.followPrompt = true;
       updateSendButtons();
       highlightFollowPhotoBtns();
-      toast('กลับมาแล้ว • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปต่อ เลือกกลุ่มเดียวกับข้อความ');
+      const cap = nativeFileShareCap();
+      if (Number(draft.photoOffset) > 0 && Number(draft.photoOffset) < photos.length) {
+        const num = Math.floor(draft.photoOffset / cap) + 1;
+        const tot = Math.ceil(photos.length / cap);
+        toast('กลับมาแล้ว • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปชุดที่ ' + num + '/' + tot + ' (เหลืออีก ' + (photos.length - draft.photoOffset) + ' รูป)');
+      } else {
+        toast('กลับมาแล้ว • แตะแถบสีเขียวด้านล่างเพื่อส่งรูปต่อ เลือกกลุ่มเดียวกับข้อความ');
+      }
     }
     document.addEventListener('visibilitychange', onReturnForPhotos);
     window.addEventListener('focus', onReturnForPhotos);
@@ -7319,6 +7387,7 @@
           action.onclick = () => {
             if (processingPhotos || savingReport) return;
             photos.splice(i, 1);
+            if (draft) { draft.photoOffset = 0; draft.photosShared = false; }
             renderAttachments();
           };
         } else {
@@ -7350,7 +7419,7 @@
       processingPhotos = false;
       pendingClear();
       localShareDraft = null;
-      if (draft) { draft.followPrompt = false; draft.photoCount = 0; }
+      if (draft) { draft.followPrompt = false; draft.photoCount = 0; draft.photoOffset = 0; }
       $('photoInput').value = '';
       renderAttachments();
     }
@@ -7409,6 +7478,7 @@
             const out = await compressImage(selected[i]);
             if (seq !== photoSeq) return;
             photos.push(out);
+            if (draft) { draft.photoOffset = 0; draft.photosShared = false; }
             added++;
             renderAttachments();
           } catch (e) {
@@ -7557,12 +7627,49 @@
       if (webShareRuntimeBlocked) return 'เบราว์เซอร์หรืออุปกรณ์นี้ไม่อนุญาตสิทธิ์ Web Share (NotAllowedError)';
       return 'เบราว์เซอร์นี้ไม่รองรับการแชร์ตรงผ่าน Web Share';
     }
+    var shareBatchOffset = 0, shareBatchDone = new Set(), shareForceCap = 0;
+    function modalFileCap() { return shareForceCap || nativeFileShareCap(); }
+    function nextShareBatchRange() {
+      const cap = modalFileCap(), total = preparedFiles.length;
+      if (!total) return { start: 0, end: 0, num: 1, totalBatches: 1 };
+      const start = (shareBatchOffset >= 0 && shareBatchOffset < total) ? shareBatchOffset : 0;
+      const end = Math.min(total, start + cap);
+      return { start, end, num: Math.floor(start / cap) + 1, totalBatches: Math.ceil(total / cap) };
+    }
+    function renderShareBatches(forceCap) {
+      if (forceCap) shareForceCap = forceCap;
+      const box = $('shareBatches');
+      if (!box) return;
+      box.replaceChildren();
+      const cap = modalFileCap();
+      if (preparedFiles.length <= cap || sharePolicyBlocked()) return;
+      const totalBatches = Math.ceil(preparedFiles.length / cap);
+      for (let idx = 0; idx < totalBatches; idx++) {
+        const s = idx * cap, e = Math.min(preparedFiles.length, s + cap);
+        const done = shareBatchDone.has(idx);
+        const btn = elem('button', (done ? '✓ ' : '📷 ') + 'ชุดที่ ' + (idx + 1) + '/' + totalBatches + ' (รูป ' + (s + 1) + '–' + e + ')', done ? 'btn-sm' : 'btn-sm green');
+        btn.type = 'button';
+        btn.disabled = shareBusy;
+        btn.onclick = () => {
+          const nextOff = e < preparedFiles.length ? e : 0;
+          transferShare({ files: preparedFiles.slice(s, e) }, 'รูปชุดที่ ' + (idx + 1) + '/' + totalBatches + ' (รูป ' + (s + 1) + '–' + e + ')', false, { batchIdx: idx, nextOffset: nextOff, remaining: Math.max(0, preparedFiles.length - e) });
+        };
+        box.append(btn);
+      }
+    }
     // Select a supported route; never discard attached files or auto-confirm delivery.
     function browserRoute(data, hasNative, blocked, canShareData) {
       if (!hasNative || blocked || !canShareData) return data.files?.length ? 'manualPhotos' : 'lineText';
       return 'native';
     }
     function currentBrowserRoute() {
+      const cap = modalFileCap();
+      if (preparedFiles.length > cap) {
+        if (typeof navigator.share === 'function' && !sharePolicyBlocked() && canNative({ files: preparedFiles.slice(0, cap) })) {
+          return 'batchPhotos';
+        }
+        return 'manualPhotos';
+      }
       const data = { text: String(activeReport?.message || '') };
       if (preparedFiles.length) data.files = preparedFiles.slice();
       let supported = false;
@@ -7618,15 +7725,17 @@
       const allowed=!restrictedShare(activeReport);
       $('nativeShare').disabled=false;
       const route=currentBrowserRoute();
-      $('browserShareMode').textContent=!allowed?'':!shareReady?'กำลังเตรียมข้อความและรูป':route==='native'?'รองรับเมนูแชร์ของเครื่อง (ต้องตรวจสอบผลใน LINE)'+(preparedFiles.length?' • ถ้า LINE ส่งแต่รูป ให้ใช้ปุ่มส่งข้อความแยกด้านล่าง':''):route==='lineText'?(sharePolicyBlocked()?shareBlockExplain()+' • ใช้ปุ่มเปิด LINE ด้านบนส่งข้อความได้ทันที':'ใช้ลิงก์เปิด LINE สำหรับข้อความ'):'เครื่องนี้ไม่รองรับการแชร์ข้อความและไฟล์พร้อมกัน • มีทางเลือกส่งแยก • สาเหตุ: '+shareReason();
-      $('nativeShare').textContent=shareBusy?'กำลังแชร์…':!shareReady?'💬 เตรียมแชร์ข้อความและรูป':route==='lineText'?'💬 เปิด LINE ส่งข้อความ':route==='manualPhotos'?'💬 ส่งข้อความและรูป (ทางเลือกสำหรับเครื่องนี้)':('💬 แชร์ข้อความ'+(preparedFiles.length?'พร้อมรูป '+preparedFiles.length+' รูป':''));
+      const bInfo = nextShareBatchRange();
+      const cap = modalFileCap();
+      $('browserShareMode').textContent=!allowed?'':!shareReady?'กำลังเตรียมข้อความและรูป':route==='batchPhotos'?'Chrome/Android จำกัดแชร์ไม่เกิน '+cap+' รูป/ครั้ง • มี '+preparedFiles.length+' รูป แบ่งส่ง '+bInfo.totalBatches+' ชุด (กดส่งชุดละไม่เกิน '+cap+' รูปด้านล่างได้เลย ไม่ติด NotAllowedError)':route==='native'?'รองรับเมนูแชร์ของเครื่อง (ต้องตรวจสอบผลใน LINE)'+(preparedFiles.length?' • ถ้า LINE ส่งแต่รูป ให้ใช้ปุ่มส่งข้อความแยกด้านล่าง':''):route==='lineText'?(sharePolicyBlocked()?shareBlockExplain()+' • ใช้ปุ่มเปิด LINE ด้านบนส่งข้อความได้ทันที':'ใช้ลิงก์เปิด LINE สำหรับข้อความ'):'เครื่องนี้ไม่รองรับการแชร์ข้อความและไฟล์พร้อมกัน • มีทางเลือกส่งแยก • สาเหตุ: '+shareReason();
+      $('nativeShare').textContent=shareBusy?'กำลังแชร์…':!shareReady?'💬 เตรียมแชร์ข้อความและรูป':route==='lineText'?'💬 เปิด LINE ส่งข้อความ':route==='batchPhotos'?'📷 แชร์รูปชุดที่ '+bInfo.num+'/'+bInfo.totalBatches+' (รูปที่ '+(bInfo.start+1)+'–'+bInfo.end+') + คัดลอกข้อความ':route==='manualPhotos'?'💬 ส่งข้อความและรูป (ทางเลือกสำหรับเครื่องนี้)':('💬 แชร์ข้อความ'+(preparedFiles.length?'พร้อมรูป '+preparedFiles.length+' รูป':''));
       $('browserOpenLine').disabled=shareBusy;$('browserCopyText').disabled=shareBusy;
       if(!allowed)$('browserFallback').hidden=true;
       for(const id of ['browserOpenLine','browserCopyText','browserManualText'])$(id).hidden=false;
       const hasPhotos=preparedFiles.length>0;
       $('lineShare').textContent=hasPhotos?'① 💬 ส่งข้อความก่อน (เปิด LINE)':'💬 เปิด LINE (ข้อความเท่านั้น)';
-      $('shareFilesOnly').textContent=hasPhotos?(sharePolicyBlocked()?'⬇ ดูวิธีบันทึกรูปแนบ (เครื่องนี้จำกัด Web Share)':'② 📷 ส่งรูปต่อ (เลือกกลุ่มเดิม)'):'📷 แชร์เฉพาะรูปแนบ';
-      $('shareFallbackHint').textContent=FALLBACK_HINT;
+      $('shareFilesOnly').textContent=hasPhotos?(sharePolicyBlocked()?'⬇ ดูวิธีบันทึกรูปแนบ (เครื่องนี้จำกัด Web Share)':route==='batchPhotos'?'📷 ส่งรูปชุดที่ '+bInfo.num+'/'+bInfo.totalBatches+' (รูปที่ '+(bInfo.start+1)+'–'+bInfo.end+')':'② 📷 ส่งรูปต่อ (เลือกกลุ่มเดิม)'):'📷 แชร์เฉพาะรูปแนบ';
+      $('shareFallbackHint').textContent=route==='batchPhotos'?'ส่งข้อความเข้า LINE ก่อน แล้วกดปุ่มส่งรูปทีละชุดด้านล่าง (ชุดละไม่เกิน '+cap+' รูปตามเพดาน Chrome Android)':FALLBACK_HINT;
       $('copy').disabled=shareBusy;
       $('lineShare').disabled=shareBusy;
       $('shareFilesOnly').disabled=shareBusy;
@@ -7637,6 +7746,7 @@
     function closeShare() {
       if(shareBusy)return;
       shareEpoch++;shareReady=false;shareMissing=false;preparedFiles=[];activePhotos=[];activeReport=null;
+      shareBatchOffset=0;shareBatchDone=new Set();shareForceCap=0;
       $('shareReview').checked=false;$('shareModal').hidden=true;$('browserFallback').hidden=true;$('browserManualText').value='';$('browserDownloadList').replaceChildren();
       $('shareAlert').hidden=true;$('sharePhoto').replaceChildren();$('shareMessage').textContent='';shareStatus('');
     }
@@ -7644,6 +7754,7 @@
       if(shareBusy)return;
       const epoch=++shareEpoch;
       activeReport=r;activePhotos=[];preparedFiles=[];shareReady=false;shareMissing=false;
+      shareBatchOffset=0;shareBatchDone=new Set();shareForceCap=0;
       $('imageShareInfo').textContent='';$('shareReview').checked=false;
       $('shareMessage').textContent=r.message;
       $('sharePhoto').replaceChildren();$('sharePhoto').hidden=true;$('sharePhotoStatus').textContent='';$('shareBatches').replaceChildren();
@@ -7666,7 +7777,8 @@
         else{
           $('imageShareInfo').textContent='ข้อความจริง + รูปแนบ '+images.length+' รูป (เก็บชั่วคราวเฉพาะในเครื่องนี้)';
           $('shareFallback').hidden=!images.length;
-          shareStatus(shareMissing?'รูปเดิมไม่ได้เก็บไว้ • ใช้คัดลอกข้อความหรือเปิด LINE ได้เท่านั้น':sharePolicyBlocked()?'เบราว์เซอร์แจ้งว่าหน้านี้ถูกจำกัด Web Share • ใช้เปิด LINE หรือบันทึกรูปเอง':'พร้อมให้ตรวจสอบและกดแชร์ • LINE อาจรับข้อความหรือรูปเพียงอย่างเดียว');
+          renderShareBatches();
+          shareStatus(shareMissing?'รูปเดิมไม่ได้เก็บไว้ • ใช้คัดลอกข้อความหรือเปิด LINE ได้เท่านั้น':sharePolicyBlocked()?'เบราว์เซอร์แจ้งว่าหน้านี้ถูกจำกัด Web Share • ใช้เปิด LINE หรือบันทึกรูปเอง':images.length>modalFileCap()?'มีรูป '+images.length+' รูป (เกินเพดาน '+modalFileCap()+' รูป/ครั้งของ Chrome) • กดส่งทีละชุดด้านล่างได้เลย':'พร้อมให้ตรวจสอบและกดแชร์ • LINE อาจรับข้อความหรือรูปเพียงอย่างเดียว');
         }
         $('sharePhotoStatus').textContent=shareMissing?`เดิมมีรูปแนบ ${expected} รูป • ไม่ได้เก็บรูปไว้`:`รูปแนบพร้อม ${images.length} รูป`;
         shareReady=!shareMissing;shareControls();
@@ -7685,7 +7797,7 @@
       if(reason){shareAlert(reason);return false;}
       return true;
     }
-    async function transferShare(data,label,copyTextToo=false){
+    async function transferShare(data,label,copyTextToo=false,batchMeta=null){
       if(!mayTransfer())return;
       if(typeof navigator.share!=='function'){showBrowserFallback('เครื่องหรือเบราว์เซอร์นี้ไม่มี Web Share API');$('browserFallback').scrollIntoView({block:'nearest'});return;}
       if(sharePolicyBlocked()){
@@ -7701,13 +7813,29 @@
         const sharePromise = navigator.share(data);
         if (clipText) { try { navigator.clipboard.writeText(clipText).catch(() => {}); } catch (_) {} }
         await sharePromise;
-        shareAlert('เครื่องตอบรับคำขอแชร์ '+label+' แล้ว\nตรวจสอบใน LINE ว่าข้อความและรูปครบหรือไม่ ระบบยังไม่ยืนยันการส่งถึงปลายทาง'+(both||copyTextToo?'\n\nถ้า LINE ส่งแต่รูป ข้อความถูกคัดลอกไว้แล้ว กดค้างที่ช่องพิมพ์ในกลุ่มแล้วเลือกวาง จากนั้นกดส่ง':''));
+        if (batchMeta) {
+          shareBatchDone.add(batchMeta.batchIdx);
+          shareBatchOffset = batchMeta.nextOffset;
+          renderShareBatches();
+        }
+        const nextHint = batchMeta && batchMeta.remaining > 0
+          ? '\n\nเหลืออีก ' + batchMeta.remaining + ' รูป • กดปุ่มชุดถัดไปเพื่อส่งต่อเข้ากลุ่มเดิม'
+          : '';
+        shareAlert('เครื่องตอบรับคำขอแชร์ '+label+' แล้ว\nตรวจสอบใน LINE ว่าข้อความและรูปครบหรือไม่ ระบบยังไม่ยืนยันการส่งถึงปลายทาง'+(both||copyTextToo?'\n\nถ้า LINE ส่งแต่รูป ข้อความถูกคัดลอกไว้แล้ว กดค้างที่ช่องพิมพ์ในกลุ่มแล้วเลือกวาง จากนั้นกดส่ง':'')+nextHint);
       }catch(e){
         const name=e?.name||'Error';
         if(name==='AbortError'){
           shareAlert('การแชร์ถูกยกเลิกหรือไม่มีแอปรองรับ • ยังไม่ยืนยันการส่ง');
         }else{
           const isDenied=name==='NotAllowedError'||name==='SecurityError';
+          const overChromeCap=!!(data.files&&data.files.length>CHROME_SHARE_MAX_FILES);
+          if(isDenied&&overChromeCap){
+            renderShareBatches(CHROME_SHARE_MAX_FILES);
+            $('shareFallback').hidden=false;
+            shareStatus('เบราว์เซอร์จำกัดแชร์ไม่เกิน '+CHROME_SHARE_MAX_FILES+' รูป/ครั้ง • แบ่งปุ่มส่งชุดละไม่เกิน '+CHROME_SHARE_MAX_FILES+' รูปไว้ให้ด้านล่างแล้ว');
+            try{$('shareBatches').scrollIntoView({block:'nearest'});}catch(_){}
+            return;
+          }
           if(isDenied){webShareRuntimeBlocked=true;updateSendButtons();}
           const friendly=isDenied?shareBlockExplain():'แชร์ผ่านเมนูเครื่องไม่สำเร็จ ('+name+')';
           if(isDenied&&!data.files?.length&&activeReport?.message){
@@ -7728,6 +7856,11 @@
       if(!mayTransfer())return;
       const route=currentBrowserRoute();
       if(route==='lineText')return openBrowserText();
+      if(route==='batchPhotos'){
+        const b=nextShareBatchRange();
+        const nextOff=b.end<preparedFiles.length?b.end:0;
+        return transferShare({files:preparedFiles.slice(b.start,b.end)},'รูปชุดที่ '+b.num+'/'+b.totalBatches+' (รูป '+(b.start+1)+'–'+b.end+')',true,{batchIdx:b.num-1,nextOffset:nextOff,remaining:Math.max(0,preparedFiles.length-b.end)});
+      }
       if(route==='manualPhotos'){showBrowserFallback(sharePolicyBlocked()?shareBlockExplain():'เครื่องนี้ไม่รองรับ Web Share สำหรับข้อความพร้อมรูป');$('browserFallback').scrollIntoView({block:'nearest'});return;}
       const data={text:String(activeReport.message||'')};
       if(preparedFiles.length)data.files=preparedFiles.slice();
@@ -7736,7 +7869,21 @@
       }
       return transferShare(data,'ข้อความ'+(preparedFiles.length?'และรูป '+preparedFiles.length+' รูป':''));
     };
-    $('shareFilesOnly').onclick=()=>{if(!mayTransfer())return;if(!preparedFiles.length)return shareAlert('ไม่มีรูปแนบ');if(sharePolicyBlocked()||!canNative({files:preparedFiles})){showBrowserFallback(sharePolicyBlocked()?shareBlockExplain():'เครื่องนี้ไม่รองรับการแชร์ไฟล์ • บันทึกรูปด้านล่าง');$('browserFallback').scrollIntoView({block:'nearest'});return;}return transferShare({files:preparedFiles.slice()},'รูป '+preparedFiles.length+' รูป (ไม่รวมข้อความ)');};
+    $('shareFilesOnly').onclick=()=>{
+      if(!mayTransfer())return;
+      if(!preparedFiles.length)return shareAlert('ไม่มีรูปแนบ');
+      const cap=modalFileCap();
+      if(preparedFiles.length>cap&&!sharePolicyBlocked()){
+        const b=nextShareBatchRange();
+        const batch=preparedFiles.slice(b.start,b.end);
+        if(canNative({files:batch})){
+          const nextOff=b.end<preparedFiles.length?b.end:0;
+          return transferShare({files:batch},'รูปชุดที่ '+b.num+'/'+b.totalBatches+' (รูป '+(b.start+1)+'–'+b.end+')',false,{batchIdx:b.num-1,nextOffset:nextOff,remaining:Math.max(0,preparedFiles.length-b.end)});
+        }
+      }
+      if(sharePolicyBlocked()||!canNative({files:preparedFiles})){showBrowserFallback(sharePolicyBlocked()?shareBlockExplain():'เครื่องนี้ไม่รองรับการแชร์ไฟล์ • บันทึกรูปด้านล่าง');$('browserFallback').scrollIntoView({block:'nearest'});return;}
+      return transferShare({files:preparedFiles.slice()},'รูป '+preparedFiles.length+' รูป (ไม่รวมข้อความ)');
+    };
     let awaitingPhotos = false;
     function awaitPhotoStep(){ if(preparedFiles.length) awaitingPhotos = true; if(draft&&activeReport&&draft.id===activeReport.id){draft.textSent=true;updateSendButtons();} }
     document.addEventListener('visibilitychange', () => {
