@@ -194,15 +194,21 @@
       align-items: center;
     }
 
-    .header-util-btns button {
+    .header-util-btns button,
+    .header-util-btns a.hdr-manual-link {
       background: rgba(255, 255, 255, 0.14);
       color: #e2eef9;
       border: 1px solid rgba(255, 255, 255, 0.22);
       padding: 4px 10px;
       border-radius: 8px;
       font-size: 12.5px;
+      font-weight: 600;
       min-height: 32px;
       white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .nav-pills {
@@ -2815,6 +2821,7 @@
           <span>SMART REPORT • <span id="unitNameLabel">กองร้อยฝึก</span></span>
         </div>
         <div class="header-util-btns" id="topUtilBtns">
+          <a href="manual.html" target="_blank" rel="noopener" class="hdr-manual-link" id="openManualLink" title="เปิดคู่มือสอนใช้งานและใบป้าย QR Code แจกจ่าย">📖 คู่มือ</a>
           <button type="button" id="openSettingsBtn" title="ตั้งค่าสีธีมและข้อมูลกองร้อย">⚙️ ตั้งค่า</button>
         </div>
       </div>
@@ -4435,6 +4442,15 @@
                 <small id="sumDailyDaySub" style="color:var(--muted);font-weight:600">รวบรวมกิจกรรมของวันที่เลือกเป็นแบบ 0600 - 1700 พร้อมส่ง LINE</small>
               </div>
             </div>
+            <div class="topic-title" style="margin-bottom:4px">รูปแบบสรุป</div>
+            <div class="chip-bar" id="sumFmtChips" style="margin-bottom:8px">
+              <button type="button" class="chip active" data-sum-fmt="cat">แยกตามหมวด</button>
+              <button type="button" class="chip" data-sum-fmt="time">เรียงตามเวลา</button>
+              <button type="button" class="chip" data-sum-fmt="brief">แบบย่อ</button>
+              <button type="button" class="chip" data-sum-fmt="classic">แบบเดิม</button>
+            </div>
+            <label id="sumNumsWrap" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:8px;font-size:13px"><input type="checkbox" id="sumDayNums" style="width:17px;height:17px;min-height:auto"><span>ใส่หมายเลขกำลังพลในแต่ละรายการ</span></label>
+            <div id="sumClassicOpts" hidden>
             <div class="chip-bar" id="sumRangeChips" style="margin-bottom:6px">
               <button type="button" class="chip active" data-sum-range="0600 - 1700">0600 - 1700</button>
               <button type="button" class="chip" data-sum-range="0530 - 2100">0530 - 2100</button>
@@ -4445,6 +4461,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-bottom:8px;font-size:13px">
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyWithRc" style="width:17px;height:17px;min-height:auto"><span>แนบสรุปยอดกำลังพลท้ายรายงาน</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="sumDailyIncludeAll" style="width:17px;height:17px;min-height:auto"><span>รวมรายการ จนท./แพทย์/ลา/ธงสี ด้วย</span></label>
+            </div>
             </div>
             <div class="topic-title" style="margin-bottom:4px">รายการกิจกรรมที่ระบบเก็บให้ (ติ๊กเลือก/เอาออกได้)</div>
             <div id="sumDailyChecks" class="sum-check-list"></div>
@@ -4732,8 +4749,9 @@
     const THEME_KEY = 'sr_lite_ui_theme';
     const ANDROID_ORDER_KEY = 'sr_lite_android_order3';
     const WEB_PHOTO_KEY = 'sr_lite_web_photo_attach2';
+    const SUM_FMT_KEY = 'sr_lite_summary_format';
     const PENDING_DB_NAME = 'sr-lite-pending';
-    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, 'sr_lite_android_order', ANDROID_ORDER_KEY, 'sr_lite_web_photo_attach', WEB_PHOTO_KEY];
+    const LOCAL_KEYS = [UNIT_CFG_KEY, STAFF_KEY, ROLLCALL_KEY, DAILY_LOG_KEY, THEME_KEY, 'sr_lite_android_order', ANDROID_ORDER_KEY, 'sr_lite_web_photo_attach', WEB_PHOTO_KEY, SUM_FMT_KEY];
 
     // State
     const MAX_PHOTOS = 30;
@@ -5207,6 +5225,7 @@
     }
 
     setInterval(() => {
+      checkDayRollover();
       const cur = thaiTime();
       if (autoClockEnabled && document.activeElement !== $('eventTime')) {
         if ($('eventTime').value !== cur) {
@@ -5447,7 +5466,7 @@
           lines.push('');
           const items = oNote
             ? oNote.split('\n').map(x => x.trim()).filter(Boolean).map(x => x.startsWith('-') ? x : `- ${x}`)
-            : ['- ออกกำลังกายตอนเช้า', '- ทำความสะอาดเขตพื้นที่รับผิดชอบ'];
+            : ['- (รายการปฏิบัติ)'];
           items.forEach(it => lines.push(it));
           lines.push('');
           lines.push('การปฏิบัติเป็นไปด้วยความเรียบร้อย');
@@ -5951,6 +5970,7 @@
     let localShareDraft = null; // Latest unsent attachment set kept strictly on this device (IndexedDB), expires after 30 min.
 
     function reportText() {
+      checkDayRollover();
       if ($('kbdNumInput').value.trim()) commitNumberToken($('kbdNumInput').value.trim());
       if (autoClockEnabled) $('eventTime').value = thaiTime();
       render();
@@ -8914,6 +8934,30 @@
     let sumPeriod = 'all';
     let selectedSummaryDay = '';
 
+    // Page left open past midnight: move every date that still means "today"/"yesterday" on to the new day.
+    // Dates the user typed or picked themselves are left alone.
+    let dayMark = { iso: thaiIsoDate(), today: thaiShortDate(0), yesterday: thaiShortDate(-1) };
+    function checkDayRollover() {
+      const iso = thaiIsoDate();
+      if (iso === dayMark.iso) return;
+      const old = dayMark;
+      dayMark = { iso, today: thaiShortDate(0), yesterday: thaiShortDate(-1) };
+      const od = $('officeDateInput');
+      if (od && od.value.trim() === old.today) od.value = dayMark.today;
+      if (od) {
+        $('officeDateTodayBtn')?.classList.toggle('active', od.value.trim() === dayMark.today);
+        $('officeDateTmrBtn')?.classList.toggle('active', od.value.trim() === thaiShortDate(1));
+      }
+      const pl = $('parcelLateDate');
+      if (pl && pl.value.trim() === old.yesterday) pl.value = dayMark.yesterday;
+      if (selectedSummaryDay === old.iso) selectedSummaryDay = iso;
+      render();
+      renderSummary();
+      toast(`📅 ขึ้นวันใหม่แล้ว • ${dayMark.today}`);
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkDayRollover(); });
+    window.addEventListener('focus', checkDayRollover);
+
     function thaiIsoDate(offsetDays = 0) {
       const d = new Date(Date.now() + offsetDays * 86400000);
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
@@ -9037,14 +9081,25 @@
       const arc = readDailyArchive();
       const entry = ensureDayEntry(arc, today);
       const nowMs = Date.now();
-      const dup = entry.items.find(it => it.cat === cat && it.text === clean && (nowMs - (it.ts || 0)) < 120000);
-      if (dup) return;
+      // Copy then send (or send again) of the same report counts once. With the clock on auto, the "เวลา" line may tick over in between.
+      const sameKey = t => autoClockEnabled ? String(t || '').replace(/^เวลา\s*\d{4}$/gm, '').trim() : String(t || '');
+      const stored = clean.slice(0, 800);
+      const dup = entry.items.find(it => it.cat === cat && (nowMs - (it.ts || 0)) < 300000 && sameKey(it.text) === sameKey(stored));
+      if (dup) {
+        dup.ts = nowMs;
+        dup.time = thaiTime();
+        dup.text = stored;
+        dup.photos = Math.max(Number(dup.photos || 0), Number(photoCount || 0));
+        saveDailyArchive(arc);
+        renderSummary();
+        return;
+      }
       entry.items.push({
         id: 'd_' + nowMs + '_' + Math.random().toString(36).slice(2, 6),
         ts: nowMs,
         time: thaiTime(),
         cat: cat || 'routine',
-        text: clean.slice(0, 800),
+        text: stored,
         bullet: extractDailyBullet(cat, clean),
         photos: Number(photoCount || 0),
         excluded: false
@@ -9077,7 +9132,108 @@
       return out;
     }
 
+    // Whole-day summary formats: 'cat' (by category), 'time' (timeline), 'brief' (commander), 'classic' (original 0600 - 1700 form)
+    const SUM_FMTS = ['cat', 'time', 'brief', 'classic'];
+    let sumFmt = 'cat';
+    try { const f = localStorage.getItem(SUM_FMT_KEY); if (SUM_FMTS.includes(f)) sumFmt = f; } catch (_) {}
+
+    function dayCatName(cid) {
+      return SHORT_CAT_NAMES[cid] || categoryConfig.items.find(c => c.id === cid)?.name || cid;
+    }
+
+    // One readable line per logged report, taken from the text that was actually sent/copied.
+    function dayItemLine(it, showNums) {
+      const all = String(it.text || '').split('\n').map(x => x.trim()).filter(x => x && !/^เวลา\s*\d{4}$/.test(x));
+      if (!all.length) return it.bullet || '';
+      const rcTotal = all.map(l => l.match(/^ยอดบัญชีพล (\d+) นาย$/)).find(Boolean);
+      const rcLeft = all.map(l => l.match(/^คงเหลือในแถว (\d+) นาย$/)).find(Boolean);
+      if (rcTotal && rcLeft) return `${all[0]} อยู่ ${rcLeft[1]}/${rcTotal[1]} นาย`;
+      if (all.some(l => l.startsWith('ขอรายงานการปฏิบัติ'))) return 'ส่งรายงานการปฏิบัติประจำวัน';
+      let ls = all;
+      if (it.cat === 'gun') ls = all.filter((l, i) => i === 0 || /^(เบิกปืนจำนวน|คืนปืนจำนวน|คงเหลือ|คงคลัง|เช็คจำนวน|และเข็มขัด)/.test(l));
+      else if (it.cat === 'parcel') ls = all.filter(l => !/^(\d{3}\b|\(หมายเลข\)|-)/.test(l));
+      else if (it.cat === 'study' && /^แบ่ง 3 ชุดฝึก/.test(all[0])) ls = ['แบ่ง 3 ชุดฝึก (ท่าอาวุธ / ท่ามือเปล่า / หมู่แถวชิด)'];
+      if (!showNums) {
+        const noNums = ls.filter(l => !/^หมายเลข\s+[\d\s]+$/.test(l));
+        if (noNums.length) ls = noNums;
+      }
+      if (!ls.length) ls = [all[0]];
+      const out = ls.map(l => l.replace(/^[-•]\s*/, '')).join(' • ');
+      return out.length > 220 ? out.slice(0, 219) + '…' : out;
+    }
+
+    function collectDayItems(log) {
+      const showNums = !!$('sumDayNums')?.checked;
+      const rows = (log.items || []).map((it, i) => {
+        const m = String(it.text || '').match(/^เวลา\s*(\d{2})(\d{2})$/m);
+        const time = m ? m[1] + m[2] : String(it.time || '').replace(':', '');
+        return { i, time, cat: it.cat || 'routine', label: dayItemLine(it, showNums), checked: !it.excluded, isCustom: false, itemId: it.id };
+      }).filter(x => x.label);
+      rows.sort((a, b) => a.time.localeCompare(b.time) || a.i - b.i);
+      (log.customBullets || []).forEach((cb, idx) => {
+        if (cb && cb.text) rows.push({ i: idx, time: '', cat: '', label: cb.text, checked: cb.checked !== false, isCustom: true, customIdx: idx });
+      });
+      return rows;
+    }
+
+    function buildFullDaySummary(day, fmt) {
+      const log = readDailyLog(day);
+      const rows = collectDayItems(log).filter(x => x.checked);
+      const items = rows.filter(x => !x.isCustom), extra = rows.filter(x => x.isCustom);
+      const lines = [
+        String(unitName || DEFAULT_UNIT_NAME).trim(),
+        `${fmt === 'brief' ? 'สรุปย่อ' : 'สรุปการปฏิบัติ'}ประจำวันที่ ${formatThaiDateTime(day) || day}`,
+        ''
+      ];
+      const snap = day === thaiIsoDate() && rcData ? rcStats().counts : log.rcSnap;
+      if (snap && snap.total > 0) {
+        lines.push(`ยอดพล ${snap.total} | อยู่ ${snap.present} | จำหน่าย ${snap.out}`);
+        const parts = [['จนท.', snap.duty], ['แพทย์', snap.med], ['ลา', snap.leave], ['อื่น ๆ', snap.other]].filter(x => x[1] > 0);
+        if (parts.length) lines.push(`(${parts.map(x => x.join(' ')).join(' • ')})`);
+      } else {
+        lines.push('ยอดพล: ไม่มีข้อมูล');
+      }
+      // Incidents always go on top. An unticked one is still counted, so the summary never claims there were none.
+      const incAll = log.items.filter(it => it.cat === 'incident').length;
+      const inc = items.filter(x => x.cat === 'incident');
+      if (!incAll) lines.push('เหตุผิดปกติ: ไม่มีรายงาน');
+      else {
+        lines.push(`เหตุผิดปกติ: ${incAll} เรื่อง`);
+        inc.forEach(x => lines.push(`- ${x.time} ${x.label}`));
+      }
+      const rest = items.filter(x => x.cat !== 'incident');
+      const order = CAT_GROUPS.flatMap(g => g.ids);
+      const rank = c => { const i = order.indexOf(c); return i < 0 ? 999 : i; };
+      const cats = [...new Set(rest.map(x => x.cat))].sort((a, b) => rank(a) - rank(b));
+      if (rest.length) lines.push('');
+      if (fmt === 'time') {
+        rest.forEach(x => lines.push(`${x.time} ${x.label}`));
+      } else if (fmt === 'brief') {
+        if (cats.length) lines.push(cats.map(c => `${dayCatName(c)} ${rest.filter(x => x.cat === c).length}`).join(' • '));
+      } else {
+        cats.forEach(c => {
+          const list = rest.filter(x => x.cat === c);
+          lines.push(`${dayCatName(c)} (${list.length})`);
+          list.forEach(x => lines.push(`- ${x.time} ${x.label}`));
+        });
+      }
+      if (extra.length) {
+        lines.push('', 'เพิ่มเติม');
+        extra.forEach(x => lines.push(`- ${x.label}`));
+      }
+      lines.push('', rows.length ? `รวม ${rows.length} รายการ` : 'ยังไม่มีรายการที่เลือก');
+      return lines.join('\n');
+    }
+
+    function hasDaySummaryItems(day) {
+      const log = readDailyLog(day);
+      return (sumFmt === 'classic' ? collectDailyBullets(log) : collectDayItems(log)).some(b => b.checked);
+    }
+
     function buildAutoDailySummaryMessage(forDay) {
+      if (sumFmt !== 'classic') {
+        return buildFullDaySummary((forDay && /^\d{4}-\d{2}-\d{2}$/.test(forDay)) ? forDay : (selectedSummaryDay || thaiIsoDate()), sumFmt);
+      }
       const day = (forDay && /^\d{4}-\d{2}-\d{2}$/.test(forDay)) ? forDay : (selectedSummaryDay || thaiIsoDate());
       const log = readDailyLog(day);
       const rangeStr = ($('sumDailyRange')?.value || '').trim() || '0600 - 1700';
@@ -9094,8 +9250,7 @@
       if (bullets.length) {
         bullets.forEach(b => lines.push(`- ${b.label}`));
       } else {
-        lines.push('- ออกกำลังกายตอนเช้า');
-        lines.push('- ทำความสะอาดเขตพื้นที่รับผิดชอบ');
+        lines.push('- (ยังไม่มีรายการที่เลือก)');
       }
       if ($('sumDailyWithRc')?.checked) {
         const snap = day === thaiIsoDate() && rcData ? rcStats().counts : log.rcSnap;
@@ -9104,8 +9259,11 @@
           lines.push(`ยอดกำลังพล: บัญชีพล ${snap.total} นาย • จำหน่าย ${snap.out} นาย • คงเหลือในแถว ${snap.present} นาย`);
         }
       }
-      lines.push('');
-      lines.push('การปฏิบัติเป็นไปด้วยความเรียบร้อย');
+      if (bullets.length) {
+        const incidents = log.items.filter(it => it.cat === 'incident').length;
+        lines.push('');
+        lines.push(incidents ? `มีเหตุการณ์ผิดปกติ ${incidents} เรื่อง` : 'การปฏิบัติเป็นไปด้วยความเรียบร้อย');
+      }
       return lines.join('\n');
     }
 
@@ -9212,6 +9370,7 @@
         quickCopy.type = 'button';
         quickCopy.onclick = async e => {
           e.stopPropagation();
+          if (!hasDaySummaryItems(d)) return toast(`วันที่ ${formatThaiDateTime(d) || d} ยังไม่มีรายการให้สรุป`);
           try { toast(await copyText(buildAutoDailySummaryMessage(d)) ? `📋 คัดลอกสรุปวันที่ ${formatThaiDateTime(d)} แล้ว` : 'คัดลอกไม่สำเร็จ'); }
           catch (_) { toast('คัดลอกไม่สำเร็จ'); }
         };
@@ -9289,10 +9448,17 @@
         }
       }
 
+      const classic = sumFmt === 'classic';
+      if ($('sumClassicOpts')) $('sumClassicOpts').hidden = !classic;
+      if ($('sumNumsWrap')) $('sumNumsWrap').style.display = (classic || sumFmt === 'brief') ? 'none' : 'inline-flex';
+      document.querySelectorAll('#sumFmtChips [data-sum-fmt]').forEach(x => x.classList.toggle('active', x.dataset.sumFmt === sumFmt));
+
       const chkBox = $('sumDailyChecks');
       if (chkBox) {
         chkBox.replaceChildren();
-        const bullets = collectDailyBullets(log);
+        const bullets = classic
+          ? collectDailyBullets(log)
+          : collectDayItems(log).map(x => ({ ...x, time: x.isCustom ? 'เพิ่มเอง' : `${x.time} • ${dayCatName(x.cat)}` }));
         if (!bullets.length) {
           chkBox.append(elem('p', `ยังไม่มีรายการกิจกรรมในวันที่ ${thaiSel} — แตะปุ่มลัดด้านล่างเพื่อเพิ่ม หรือส่งรายงานในแท็บ ⚡ รายงาน`, 'muted'));
         } else {
@@ -9384,6 +9550,14 @@
       if ($('sumDailyPreview')) $('sumDailyPreview').textContent = buildAutoDailySummaryMessage(selectedSummaryDay);
     };
     if ($('sumDailyIncludeAll')) $('sumDailyIncludeAll').onchange = renderSummary;
+    if ($('sumDayNums')) $('sumDayNums').onchange = renderSummary;
+    document.querySelectorAll('#sumFmtChips [data-sum-fmt]').forEach(ch => {
+      ch.onclick = () => {
+        sumFmt = SUM_FMTS.includes(ch.dataset.sumFmt) ? ch.dataset.sumFmt : 'cat';
+        try { localStorage.setItem(SUM_FMT_KEY, sumFmt); } catch (_) {}
+        renderSummary();
+      };
+    });
     if ($('sumAddItemBtn')) $('sumAddItemBtn').onclick = () => {
       const inp = $('sumAddItemInput');
       if (!inp || !inp.value.trim()) return toast('กรุณาพิมพ์รายการกิจกรรมก่อน');
@@ -9406,17 +9580,21 @@
       toast(`🗑️ ล้างรายการวันที่ ${formatThaiDateTime(day) || day} แล้ว`);
     };
     if ($('sumDailyCopyBtn')) $('sumDailyCopyBtn').onclick = async () => {
+      if (!hasDaySummaryItems(selectedSummaryDay)) return toast('ยังไม่มีรายการที่เลือกให้สรุป');
       const text = buildAutoDailySummaryMessage(selectedSummaryDay);
       if (!text) return;
       try { toast(await copyText(text) ? '📋 คัดลอกสรุปรายงานประจำวันแล้ว' : 'คัดลอกไม่สำเร็จ'); }
       catch (_) { toast('คัดลอกไม่สำเร็จ'); }
     };
     if ($('sumDailySendBtn')) $('sumDailySendBtn').onclick = () => {
+      if (!hasDaySummaryItems(selectedSummaryDay)) return toast('ยังไม่มีรายการที่เลือกให้สรุป');
       const text = buildAutoDailySummaryMessage(selectedSummaryDay);
       if (!text) return;
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(text)).catch(() => {}); } catch (_) {}
       openLineWithText(text);
-      toast('เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งสรุปรายงานประจำวัน');
+      toast(text.length > 1000
+        ? 'ข้อความยาว • ถ้า LINE ขึ้นไม่ครบ ให้กดวาง (คัดลอกไว้แล้ว)'
+        : 'เปิดแอป LINE แล้ว • เลือกกลุ่ม กดส่งสรุปรายงานประจำวัน');
     };
 
     // Export / Import all unit settings (Unit Config + Duty Roster + Roll Call 3-Platoon Roster) for sharing across phones in the same company.
